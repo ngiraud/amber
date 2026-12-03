@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
+use Illuminate\Console\Attributes\Description;
+use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 use Illuminate\Console\View\Components\Info;
 use Illuminate\Support\Str;
@@ -15,12 +17,10 @@ use function Laravel\Prompts\spin;
 use function Laravel\Prompts\table;
 use function Laravel\Prompts\text;
 
+#[Description('Scaffold a new activity source (config, service, migration, enum case, settings property)')]
+#[Signature('make:activity-source {name? : The source name in StudlyCase (e.g. Jira)}')]
 class MakeActivitySourceCommand extends Command
 {
-    protected $signature = 'make:activity-source {name? : The source name in StudlyCase (e.g. Jira)}';
-
-    protected $description = 'Scaffold a new activity source (config, service, migration, enum case, settings property)';
-
     public function handle(): int
     {
         intro('Activity Source Generator');

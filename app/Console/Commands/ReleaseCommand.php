@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Console\Commands;
 
 use Carbon\Carbon;
+use Illuminate\Console\Attributes\Description;
+use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Process;
 use InvalidArgumentException;
@@ -20,12 +22,10 @@ use function Laravel\Prompts\task;
 use function Laravel\Prompts\title;
 use function Laravel\Prompts\warning;
 
+#[Description('Create a new release interactively')]
+#[Signature('release')]
 class ReleaseCommand extends Command
 {
-    protected $signature = 'release';
-
-    protected $description = 'Create a new release interactively';
-
     public function handle(): int
     {
         intro('Amber Release');
