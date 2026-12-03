@@ -21,7 +21,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Manual sessions overlapping other sessions of the same project are fitted to the available time, creating one session per gap when needed; existing sessions are never altered by this
 - Sessions can no longer be logged in the future
 - Hours and minutes are typed in number fields instead of being picked from dropdowns
-
 - Upgraded to Electron 45, Laravel 13, Inertia 3, Laravel AI 1, Pest 5 and Vite 8, clearing the known security advisories
 - `composer test:all` also checks TypeScript types and the application's architecture
 - `composer native:dev` downloads the Electron binary when it is missing

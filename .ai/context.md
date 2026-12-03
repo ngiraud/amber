@@ -32,6 +32,7 @@ The goal is **reliable time**. Invoices are made elsewhere, from the time Amber 
 - **Reconstruction runs in a transaction**, so that replaced sessions come back if anything fails.
 - **The calendar day is the user's**, not the UTC one: work done after midnight counts on the new local day.
 - **AI is optional.** Reports must work without a provider, and the API key is encrypted by the system's keychain.
+- **Claude Code is run, never impersonated.** Amber starts the installed `claude` command and never reads its OAuth token: Anthropic forbids using it elsewhere. It suits a personal install; check Anthropic's terms on subscriptions before promoting it to other users.
 
 ## Roadmap
 
