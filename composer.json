@@ -80,7 +80,8 @@
             "@php artisan test --parallel --compact"
         ],
         "test:types": [
-            "phpstan"
+            "phpstan",
+            "npm run test:types"
         ],
         "test:all": [
             "@test:lint",

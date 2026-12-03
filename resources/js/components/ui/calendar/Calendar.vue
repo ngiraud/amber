@@ -57,7 +57,7 @@ const [DefineMonthTemplate, ReuseMonthTemplate] = createReusableTemplate<{ date:
 const [DefineYearTemplate, ReuseYearTemplate] = createReusableTemplate<{ date: DateValue }>()
 
 const forwarded = useForwardPropsEmits(
-  computed(() => ({ locale: userLocale, ...delegatedProps })),
+  computed(() => ({ ...delegatedProps, locale: props.locale ?? userLocale })),
   emits,
 )
 </script>
