@@ -314,6 +314,15 @@ return [
         'live_title' => 'Live-Sitzung',
         'live_description' => 'Erfassen Sie Zeit für Arbeit, die nicht automatisch aufgezeichnet wird — Meetings, Code-Reviews, Pair Programming, Schulungen.',
         'starting' => 'Starten…',
+        'overlap' => 'Überschneidet sich mit einer Sitzung desselben Projekts (:start → :end).',
+        'overlap_active' => 'Überschneidet sich mit der laufenden Sitzung desselben Projekts (gestartet: :start).',
+        'edit' => 'Sitzung bearbeiten',
+        'not_editable' => 'Nur beendete manuelle Sitzungen können bearbeitet werden.',
+        'adjusted' => 'Sitzung an die verfügbare Zeit angepasst: :ranges',
+        'gaps' => 'Nicht erfasste Zeit',
+        'hours' => 'Stunden',
+        'minutes' => 'Minuten',
+        'in_future' => 'Die Sitzung darf nicht in der Zukunft liegen.',
     ],
 
     'project' => [

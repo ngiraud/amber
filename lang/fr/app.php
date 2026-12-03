@@ -314,6 +314,15 @@ return [
         'live_title' => 'Session en direct',
         'live_description' => 'Suivez le temps pour un travail non capturé automatiquement — réunions, revues de code, pair programming, formation.',
         'starting' => 'Démarrage…',
+        'overlap' => 'Chevauche une session du même projet (:start → :end).',
+        'overlap_active' => 'Chevauche la session en cours du même projet (démarrée le :start).',
+        'edit' => 'Modifier la session',
+        'not_editable' => 'Seules les sessions manuelles terminées peuvent être modifiées.',
+        'adjusted' => 'Session ajustée au temps disponible : :ranges',
+        'gaps' => 'Trous détectés',
+        'hours' => 'Heures',
+        'minutes' => 'Minutes',
+        'in_future' => 'La session ne peut pas être dans le futur.',
     ],
 
     'project' => [

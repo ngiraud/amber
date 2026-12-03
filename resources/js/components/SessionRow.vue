@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import { router } from '@inertiajs/vue3';
-import { Trash2Icon } from 'lucide-vue-next';
+import { PencilIcon, Trash2Icon } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 import ConfirmDialog from '@/components/ConfirmDialog.vue';
+import LogPastSessionSheet from '@/components/LogPastSessionSheet.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { useDateFormat } from '@/composables/useDateFormat';
+import { t } from '@/composables/useTranslation';
 import { cn } from '@/lib/utils';
 import * as sessionRoutes from '@/routes/sessions';
 import type { Session } from '@/types';
@@ -28,6 +30,14 @@ defineOptions({ inheritAttrs: false });
 const { formatTime, formatDate } = useDateFormat();
 
 const confirmDelete = ref(false);
+const editOpen = ref(false);
+const editMounted = ref(false);
+
+// The sheet is only mounted on first use, as lists can hold many rows
+function editSession(): void {
+    editMounted.value = true;
+    editOpen.value = true;
+}
 
 const isActive = computed(() => !props.session.ended_at);
 
@@ -110,7 +120,7 @@ function deleteSession(): void {
             </div>
 
             <!-- Technical Columns - All Right Aligned -->
-            <div class="grid shrink-0 grid-cols-[120px_70px_80px_32px] items-center gap-4">
+            <div class="grid shrink-0 grid-cols-[120px_70px_80px_56px] items-center gap-4">
                 <!-- Time Range -->
                 <span class="text-right font-mono text-[10px] font-bold tracking-tighter text-muted-foreground">
                     {{ formatTime(session.started_at) }} <span class="opacity-30">→</span> {{ isActive ? 'Now' : formatTime(session.ended_at) }}
@@ -131,9 +141,20 @@ function deleteSession(): void {
                     </Badge>
                 </div>
 
-                <!-- Delete Action -->
-                <div v-if="shouldDelete && !isActive" class="flex justify-end">
+                <!-- Actions -->
+                <div v-if="!isActive" class="flex justify-end gap-1">
                     <Button
+                        v-if="session.is_editable"
+                        variant="ghost"
+                        size="icon"
+                        class="size-6 text-muted-foreground/50 transition-colors group-hover:text-muted-foreground"
+                        :aria-label="t('app.session.edit')"
+                        @click.stop="editSession"
+                    >
+                        <PencilIcon class="size-3.5" />
+                    </Button>
+                    <Button
+                        v-if="shouldDelete"
                         variant="ghost"
                         size="icon"
                         class="size-6 text-muted-foreground/50 transition-colors group-hover:text-muted-foreground"
@@ -145,6 +166,8 @@ function deleteSession(): void {
             </div>
         </div>
     </TooltipProvider>
+
+    <LogPastSessionSheet v-if="editMounted" v-model:open="editOpen" :session="session" />
 
     <ConfirmDialog
         :open="confirmDelete"

@@ -10,7 +10,7 @@ use App\Actions\Session\StartSession;
 use App\Actions\Session\StopSession;
 use App\Http\Requests\Session\ReconstructDailySessionsRequest;
 use App\Http\Requests\Session\ReconstructFromDateRequest;
-use App\Http\Requests\Session\StoreSessionRequest;
+use App\Http\Requests\Session\StartSessionRequest;
 use App\Models\Project;
 use App\Models\Session;
 use Illuminate\Http\RedirectResponse;
@@ -18,7 +18,7 @@ use Inertia\Inertia;
 
 class SessionTimerController extends Controller
 {
-    public function start(StoreSessionRequest $request, StartSession $action): RedirectResponse
+    public function start(StartSessionRequest $request, StartSession $action): RedirectResponse
     {
         $project = Project::findOrFail($request->validated('project_id'));
 

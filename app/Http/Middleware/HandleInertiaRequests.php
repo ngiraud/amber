@@ -10,6 +10,7 @@ use App\Models\Session;
 use App\Settings\GeneralSettings;
 use App\ViewModels\ActiveProjectsViewModel;
 use App\ViewModels\CurrentActivityViewModel;
+use App\ViewModels\TodayLastSessionEndViewModel;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -59,6 +60,7 @@ class HandleInertiaRequests extends Middleware
             'hotkeys' => ApplicationHotkey::options(),
             new ActiveProjectsViewModel,
             new CurrentActivityViewModel,
+            new TodayLastSessionEndViewModel,
         ];
     }
 }

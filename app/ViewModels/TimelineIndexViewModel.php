@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\ViewModels;
 
 use App\Models\Session;
+use App\Support\LocalDate;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 use Inertia\ProvidesInertiaProperties;
@@ -14,8 +15,8 @@ class TimelineIndexViewModel implements ProvidesInertiaProperties
 {
     public function toInertiaProperties(RenderContext $context): array
     {
-        $year = $context->request->integer('year', now()->year);
-        $month = $context->request->integer('month', now()->month);
+        $year = $context->request->integer('year', LocalDate::today()->year);
+        $month = $context->request->integer('month', LocalDate::today()->month);
 
         $startOfMonth = CarbonImmutable::create($year, $month, 1)->startOfMonth();
         $endOfMonth = $startOfMonth->endOfMonth();
@@ -80,7 +81,7 @@ class TimelineIndexViewModel implements ProvidesInertiaProperties
         $workedDays = $sessions->groupBy(fn (Session $s) => $s->date?->toDateString())->count();
         $workedWeeks = $sessions->groupBy(fn (Session $s) => $s->date?->startOfWeek()->toDateString())->count();
 
-        $today = now();
+        $today = LocalDate::today();
         $isCurrentMonth = $today->year === $year && $today->month === $month;
 
         $currentWeekTotal = $isCurrentMonth
@@ -106,7 +107,7 @@ class TimelineIndexViewModel implements ProvidesInertiaProperties
         $weeks = [];
         $weekIndex = 1;
         $current = $startOfMonth;
-        $today = CarbonImmutable::today();
+        $today = LocalDate::today();
 
         while ($current->lte($endOfMonth)) {
             if ($current->gt($today)) {

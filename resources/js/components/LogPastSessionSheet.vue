@@ -9,16 +9,39 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select';
 import { Sheet, SheetContent, SheetFooter, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
+import { useDateFormat } from '@/composables/useDateFormat';
+import { usePastSessionDefaults } from '@/composables/usePastSessionDefaults';
+import { useSessionGaps } from '@/composables/useSessionGaps';
 import { t } from '@/composables/useTranslation';
+import { formatMinutes } from '@/lib/utils';
 import * as sessionRoutes from '@/routes/sessions';
+import type { Session, SessionGap } from '@/types';
 
 const page = usePage();
-const projects = computed(() => page.props.projects ?? []);
-
-const props = defineProps<{ open?: boolean; date?: string }>();
+const props = defineProps<{ open?: boolean; date?: string; lastEndedAt?: string | null; session?: Session }>();
 const emit = defineEmits<{ 'update:open': [value: boolean] }>();
 
+// The project of an edited session may be archived, hence missing from the active ones
+const projects = computed(() => {
+    const active = page.props.projects ?? [];
+    const current = props.session?.project;
+
+    return current && !active.some((project) => project.id === current.id) ? [current, ...active] : active;
+});
+
+const { getDefaults, toPickerValue } = usePastSessionDefaults();
+const { gaps, loadGaps } = useSessionGaps();
+const { formatTime } = useDateFormat();
+
 const open = ref(props.open ?? false);
+
+const form = useForm({
+    project_id: '',
+    started_at: '',
+    ended_at: '',
+    description: '',
+    notes: '',
+});
 
 watch(
     () => props.open,
@@ -29,24 +52,76 @@ watch(
     },
 );
 
-watch(open, (val) => {
-    emit('update:open', val);
+watch(open, (val) => emit('update:open', val));
 
-    if (val) {
+function prepareForm(): void {
+    form.clearErrors();
+
+    if (props.session) {
+        Object.assign(form, {
+            project_id: props.session.project_id,
+            started_at: toPickerValue(props.session.started_at),
+            ended_at: toPickerValue(props.session.ended_at ?? Date.now()),
+            description: props.session.description ?? '',
+            notes: props.session.notes ?? '',
+        });
+
         router.reload({ only: ['projects'] });
-    }
-});
 
-const form = useForm({
-    project_id: '',
-    started_at: props.date ? `${props.date}T09:00` : '',
-    ended_at: props.date ? `${props.date}T10:00` : '',
-    description: '',
-    notes: '',
-});
+        return;
+    }
+
+    form.started_at = '';
+    form.ended_at = '';
+
+    router.reload({ only: ['projects', 'activeSession', 'todayLastSessionEnd'], onSuccess: fillEmptyTimes });
+}
+
+// Immediate because the sheet can be mounted already open
+watch(
+    open,
+    (val) => {
+        if (val) {
+            prepareForm();
+        }
+    },
+    { immediate: true },
+);
+
+// Skipped when the user already picked a time while the defaults were loading
+function fillEmptyTimes(): void {
+    if (form.started_at || form.ended_at) {
+        return;
+    }
+
+    Object.assign(form, getDefaults(props.date, props.lastEndedAt));
+}
+
+// Suggestions follow the selected day
+watch(
+    () => (open.value ? form.started_at.slice(0, 10) : ''),
+    (day) => loadGaps(day, props.session?.id),
+    { immediate: true },
+);
+
+function gapTimes(gap: SessionGap): { started_at: string; ended_at: string } {
+    return { started_at: toPickerValue(gap.started_at), ended_at: toPickerValue(gap.ended_at) };
+}
+
+function isSelected(gap: SessionGap): boolean {
+    const times = gapTimes(gap);
+
+    return form.started_at === times.started_at && form.ended_at === times.ended_at;
+}
+
+function selectGap(gap: SessionGap): void {
+    Object.assign(form, gapTimes(gap));
+    form.clearErrors('started_at', 'ended_at');
+}
 
 function submit(): void {
-    form.submit(sessionRoutes.store(), {
+    form.submit(props.session ? sessionRoutes.updateManual(props.session) : sessionRoutes.store(), {
+        preserveScroll: true,
         onSuccess: () => {
             open.value = false;
             form.reset();
@@ -66,7 +141,7 @@ function submit(): void {
 
         <SheetContent class="sm:max-w-md">
             <SheetHeader>
-                <SheetTitle>{{ t('app.session.log_past') }}</SheetTitle>
+                <SheetTitle>{{ t(session ? 'app.session.edit' : 'app.session.log_past') }}</SheetTitle>
             </SheetHeader>
 
             <div class="mt-6 flex flex-col gap-5 px-4">
@@ -91,6 +166,24 @@ function submit(): void {
                     </InputField>
                 </div>
 
+                <div v-if="gaps.length" class="flex flex-col gap-2">
+                    <p class="text-xs text-muted-foreground">{{ t('app.session.gaps') }}</p>
+                    <div class="flex flex-wrap gap-2">
+                        <Button
+                            v-for="gap in gaps"
+                            :key="gap.started_at"
+                            type="button"
+                            size="sm"
+                            :variant="isSelected(gap) ? 'default' : 'outline'"
+                            :aria-pressed="isSelected(gap)"
+                            @click="selectGap(gap)"
+                        >
+                            {{ formatTime(gap.started_at) }} → {{ formatTime(gap.ended_at) }}
+                            <span class="opacity-60">{{ formatMinutes(gap.minutes) }}</span>
+                        </Button>
+                    </div>
+                </div>
+
                 <div class="flex flex-col gap-2">
                     <Label for="past-description"
                         >{{ t('app.common.description') }} <span class="text-muted-foreground">({{ t('app.common.optional') }})</span></Label
@@ -108,7 +201,7 @@ function submit(): void {
 
                 <SheetFooter class="px-0">
                     <Button class="w-full" :disabled="form.processing" @click="submit">
-                        {{ form.processing ? t('app.common.saving') : t('app.session.add') }}
+                        {{ form.processing ? t('app.common.saving') : t(session ? 'app.common.save_changes' : 'app.session.add') }}
                     </Button>
                 </SheetFooter>
             </div>

@@ -7,8 +7,10 @@ namespace App\Actions\Session;
 use App\Actions\Action;
 use App\Data\SessionData;
 use App\Enums\SessionSource;
+use App\Exceptions\SessionOverlapException;
 use App\Models\Project;
 use App\Models\Session;
+use App\Support\LocalDate;
 use Carbon\CarbonImmutable;
 
 class CreateSession extends Action
@@ -18,6 +20,14 @@ class CreateSession extends Action
     public function handle(Project $project, SessionData $data): Session
     {
         $startedAt = $data->startedAt ?? CarbonImmutable::now();
+
+        if ($data->endedAt !== null) {
+            $conflict = Session::findOverlapping($project->id, $startedAt, $data->endedAt);
+
+            if ($conflict !== null) {
+                throw new SessionOverlapException($conflict);
+            }
+        }
 
         return $project->sessions()->create([
             'started_at' => $startedAt,
@@ -30,7 +40,7 @@ class CreateSession extends Action
                 'ended_at' => $data->endedAt,
                 'duration_minutes' => $durationMinutes = (int) $startedAt->diffInMinutes($data->endedAt),
                 'rounded_minutes' => $project->rounding->round($durationMinutes),
-                'date' => $startedAt->toDateString(),
+                'date' => LocalDate::fromInstant($startedAt),
                 'is_validated' => true,
             ] : [],
         ]);

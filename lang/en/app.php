@@ -314,6 +314,15 @@ return [
         'live_title' => 'Live Session',
         'live_description' => 'Track time for work that isn\'t automatically captured — meetings, code reviews, pair programming, training.',
         'starting' => 'Starting…',
+        'overlap' => 'This overlaps a session of the same project (:start → :end).',
+        'overlap_active' => 'This overlaps the running session of the same project (started :start).',
+        'edit' => 'Edit session',
+        'not_editable' => 'Only finished manual sessions can be edited.',
+        'adjusted' => 'Session fitted to the available time: :ranges',
+        'gaps' => 'Untracked time',
+        'hours' => 'Hours',
+        'minutes' => 'Minutes',
+        'in_future' => 'The session cannot be in the future.',
     ],
 
     'project' => [

@@ -30,6 +30,7 @@ class SessionResource extends JsonResource
             'notes' => $this->notes,
             'description' => $this->description,
             'is_validated' => $this->is_validated,
+            'is_editable' => $this->resource->isEditable(),
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
 

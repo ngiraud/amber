@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { router } from '@inertiajs/vue3';
-import { ArrowLeftIcon } from 'lucide-vue-next';
+import { ArrowLeftIcon, PencilIcon } from 'lucide-vue-next';
 import { computed } from 'vue';
 import ActivityLog from '@/components/ActivityLog.vue';
+import LogPastSessionSheet from '@/components/LogPastSessionSheet.vue';
 import PageHeader from '@/components/PageHeader.vue';
 import RichTextEditor from '@/components/RichTextEditor.vue';
 import SessionNotesDialog from '@/components/SessionNotesDialog.vue';
@@ -56,6 +57,12 @@ const sessionBreadcrumb = computed(() => {
         <template #header>
             <PageHeader :title="session.project?.client?.name + ' — ' + session.project?.name">
                 <template #actions>
+                    <LogPastSessionSheet v-if="session.is_editable" :session="session">
+                        <Button variant="outline" size="sm">
+                            <PencilIcon class="mr-1.5 size-3.5" />
+                            {{ t('app.common.edit') }}
+                        </Button>
+                    </LogPastSessionSheet>
                     <Button variant="outline" size="sm" @click="router.visit(props.backUrl)">
                         <ArrowLeftIcon class="mr-1.5 size-3.5" />
                         {{ t('app.common.back') }}

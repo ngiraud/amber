@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Requests\Session;
 
 use App\Enums\SessionReconstructMode;
+use App\Support\LocalDate;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -17,7 +18,7 @@ class ReconstructFromDateRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'from_date' => ['required', 'date', 'before:tomorrow'],
+            'from_date' => ['required', 'date', 'before_or_equal:'.LocalDate::today()->toDateString()],
             'mode' => ['nullable', Rule::enum(SessionReconstructMode::class)],
         ];
     }

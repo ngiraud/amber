@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Actions\Session\CreateSession;
 use App\Actions\Session\DeleteSession;
+use App\Actions\Session\LogPastSession;
 use App\Actions\Session\UpdateSession;
 use App\Data\SessionData;
 use App\Enums\RoundingStrategy;
@@ -17,12 +18,13 @@ use Illuminate\Support\Facades\Event;
 pest()->group('session');
 
 describe('store manual session controller', function () {
-    it('delegates to CreateSession and redirects back', function () {
+    it('delegates to LogPastSession and redirects back', function () {
         $project = Project::factory()->create();
 
-        $fake = CreateSession::fake();
-        $fake->shouldReceive('manual')->once()->andReturnSelf();
-        $fake->shouldReceive('handle')->once()->andReturn(Session::factory()->make());
+        LogPastSession::fake()
+            ->shouldReceive('handle')
+            ->once()
+            ->andReturn(collect([Session::factory()->completed()->make()]));
 
         $this->post(route('sessions.store'), [
             'project_id' => $project->id,
