@@ -116,6 +116,8 @@ class GenerateActivityReportJob implements ShouldQueue
             try {
                 $summarizeReportLines->handle($this->report);
             } catch (AiSummarizationException $e) {
+                report($e);
+
                 event(new ActivityReportProgress($this->report->id, ActivityReportStep::Summarizing, $e->getMessage()));
             }
         }

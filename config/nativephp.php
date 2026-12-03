@@ -215,7 +215,7 @@ return [
         'default' => [
             'queues' => ['default'],
             'memory_limit' => 128,
-            'timeout' => 60,
+            'timeout' => 1800, // Summarizing a report with a local model can take minutes
             'sleep' => 3,
         ],
     ],

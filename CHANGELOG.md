@@ -12,7 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Finished manual sessions can be edited (project, times, description, notes) from session lists and the session page
 - The past session form suggests the untracked gaps of the selected day, filling the start and end times in one click
 - The past session form is pre-filled with sensible times: from the last session until now for today, or right after the last session for a past day
-- The Ollama model used for AI summaries can be chosen in the settings
+- The model used for AI summaries can be chosen in the settings
 
 ### Changed
 
@@ -32,6 +32,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Reconstructed sessions no longer end in the future or run over the next block
 - Sessions, dashboard, timeline, reconstruction and reports now use the calendar day of the display timezone instead of UTC, so work done right after midnight is no longer counted on the previous day
 - Calendars follow the display language
+- AI summaries of a report no longer stop at the first error: rate limited requests are retried, and lines skipped by the model are asked again
 
 ---
 

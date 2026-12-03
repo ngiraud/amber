@@ -9,6 +9,7 @@ use App\Exceptions\AiSummarizationException;
 use App\Models\ActivityReport;
 use App\Models\ActivityReportLine;
 use App\Settings\AiSettings;
+use Illuminate\Support\Sleep;
 use Laravel\Ai\Exceptions\AiException;
 use Laravel\Ai\Exceptions\ProviderOverloadedException;
 use Laravel\Ai\Exceptions\RateLimitedException;
@@ -18,6 +19,8 @@ pest()->group('actions', 'activity-report');
 
 describe('SummarizeReportLines', function () {
     beforeEach(function () {
+        Sleep::fake();
+
         $settings = app(AiSettings::class);
         $settings->enabled = true;
         $settings->summary_language = 'en';
@@ -71,9 +74,9 @@ describe('SummarizeReportLines', function () {
         $settings->save();
 
         $report = ActivityReport::factory()->finalized()->create();
-        ActivityReportLine::factory()->create(['activity_report_id' => $report->id, 'description' => 'Fixed bug']);
+        $line = ActivityReportLine::factory()->create(['activity_report_id' => $report->id, 'description' => 'Fixed bug']);
 
-        ReportSummarizer::fake(fn () => ['summaries' => []]);
+        ReportSummarizer::fake(fn () => ['summaries' => [['id' => $line->id, 'summary' => 'Done.']]]);
 
         SummarizeReportLines::make()->handle($report);
 
@@ -157,9 +160,9 @@ describe('SummarizeReportLines', function () {
         $settings->save();
 
         $report = ActivityReport::factory()->finalized()->create();
-        ActivityReportLine::factory()->create(['activity_report_id' => $report->id, 'description' => 'Work done']);
+        $line = ActivityReportLine::factory()->create(['activity_report_id' => $report->id, 'description' => 'Work done']);
 
-        ReportSummarizer::fake(fn () => ['summaries' => []]);
+        ReportSummarizer::fake(fn () => ['summaries' => [['id' => $line->id, 'summary' => 'Done.']]]);
 
         SummarizeReportLines::make()->handle($report);
 
@@ -177,4 +180,79 @@ describe('SummarizeReportLines', function () {
         expect(fn () => SummarizeReportLines::make()->handle($report))
             ->toThrow(AiSummarizationException::class, 'An unexpected error occurred while summarizing with AI.');
     });
+
+    it('waits and retries a rate limited batch, so that every line is summarized', function () {
+        $report = ActivityReport::factory()->finalized()->create();
+        ActivityReportLine::factory()->count(15)->create(['activity_report_id' => $report->id, 'description' => 'Work done']);
+
+        $calls = 0;
+
+        ReportSummarizer::fake(function (string $prompt) use (&$calls) {
+            $calls++;
+
+            if ($calls === 2) {
+                throw RateLimitedException::forProvider('gemini');
+            }
+
+            return ['summaries' => summariesFor($prompt)];
+        });
+
+        SummarizeReportLines::make()->handle($report);
+
+        expect($report->lines()->whereNull('summary')->count())->toBe(0)
+            ->and($calls)->toBe(4);
+
+        Sleep::assertSleptTimes(1);
+    });
+
+    it('asks again for the lines the model skipped', function () {
+        $report = ActivityReport::factory()->finalized()->create();
+        ActivityReportLine::factory()->count(3)->create(['activity_report_id' => $report->id, 'description' => 'Work done']);
+
+        ReportSummarizer::fake(fn (string $prompt) => ['summaries' => array_slice(summariesFor($prompt), 0, 2)]);
+
+        SummarizeReportLines::make()->handle($report);
+
+        expect($report->lines()->whereNull('summary')->count())->toBe(0);
+    });
+
+    it('summarizes the other batches when one fails unexpectedly, then reports the failure', function () {
+        $report = ActivityReport::factory()->finalized()->create();
+        ActivityReportLine::factory()->count(15)->create(['activity_report_id' => $report->id, 'description' => 'Work done']);
+
+        $calls = 0;
+
+        ReportSummarizer::fake(function (string $prompt) use (&$calls) {
+            $calls++;
+
+            if ($calls === 1) {
+                throw new RuntimeException('Malformed response');
+            }
+
+            return ['summaries' => summariesFor($prompt)];
+        });
+
+        expect(fn () => SummarizeReportLines::make()->handle($report))->toThrow(AiSummarizationException::class)
+            ->and($report->lines()->whereNotNull('summary')->count())->toBe(8);
+    });
+
+    it('tells how many lines are left without a summary', function () {
+        $report = ActivityReport::factory()->finalized()->create();
+        ActivityReportLine::factory()->count(2)->create(['activity_report_id' => $report->id, 'description' => 'Work done']);
+
+        ReportSummarizer::fake(fn () => ['summaries' => []]);
+
+        expect(fn () => SummarizeReportLines::make()->handle($report))
+            ->toThrow(AiSummarizationException::class, __('app.report.ai_incomplete', ['count' => 2]));
+    });
 });
+
+/**
+ * @return list<array{id: string, summary: string}>
+ */
+function summariesFor(string $prompt): array
+{
+    preg_match_all('/^ID: (\S+)/m', $prompt, $matches);
+
+    return array_map(fn (string $id): array => ['id' => $id, 'summary' => 'Done.'], $matches[1]);
+}

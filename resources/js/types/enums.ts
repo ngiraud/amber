@@ -42,7 +42,6 @@ export type AiProviderOption = {
     label: string;
     model: string;
     requiresApiKey: boolean;
-    supportsCustomModel: boolean;
 };
 
 export type LocaleOption = { value: string; label: string };

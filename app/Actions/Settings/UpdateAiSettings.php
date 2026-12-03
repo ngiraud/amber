@@ -31,9 +31,7 @@ class UpdateAiSettings extends Action
             $this->settings->api_key = null;
         }
 
-        $this->settings->model = $this->settings->provider?->supportsCustomModel()
-            ? ($data['model'] ?? null)
-            : null;
+        $this->settings->model = $data['model'] ?? null;
 
         if (isset($data['summary_language'])) {
             $this->settings->summary_language = $data['summary_language'];

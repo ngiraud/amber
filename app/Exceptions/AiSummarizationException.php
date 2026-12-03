@@ -27,6 +27,11 @@ class AiSummarizationException extends RuntimeException
         return new self('An unexpected error occurred while summarizing with AI.', previous: $e);
     }
 
+    public static function incomplete(int $missingLines): self
+    {
+        return new self(__('app.report.ai_incomplete', ['count' => $missingLines]));
+    }
+
     public function render(Request $request): RedirectResponse
     {
         Inertia::flash('error', $this->getMessage());

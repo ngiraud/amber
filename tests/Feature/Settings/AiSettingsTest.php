@@ -109,16 +109,11 @@ describe('UpdateAiSettings action', function () {
             ->and($settings->summary_language)->toBe('en');
     });
 
-    it('keeps the chosen model for a local provider', function () {
-        UpdateAiSettings::make()->handle(['enabled' => true, 'provider' => 'ollama', 'model' => 'qwen3.5:4b', 'summary_language' => 'fr']);
+    it('keeps the chosen model, and goes back to the default one when it is cleared', function () {
+        UpdateAiSettings::make()->handle(['enabled' => true, 'provider' => 'gemini', 'api_key' => 'key', 'model' => 'gemini-4-hydrogen', 'summary_language' => 'fr']);
+        expect(app(AiSettings::class)->model)->toBe('gemini-4-hydrogen');
 
-        expect(app(AiSettings::class)->model)->toBe('qwen3.5:4b');
-    });
-
-    it('forgets the model when switching to a hosted provider', function () {
-        UpdateAiSettings::make()->handle(['enabled' => true, 'provider' => 'ollama', 'model' => 'qwen3.5:4b', 'summary_language' => 'fr']);
-        UpdateAiSettings::make()->handle(['enabled' => true, 'provider' => 'anthropic', 'api_key' => 'sk-test', 'model' => 'qwen3.5:4b', 'summary_language' => 'fr']);
-
+        UpdateAiSettings::make()->handle(['enabled' => true, 'provider' => 'gemini', 'api_key' => 'key', 'model' => null, 'summary_language' => 'fr']);
         expect(app(AiSettings::class)->model)->toBeNull();
     });
 

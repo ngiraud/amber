@@ -95,16 +95,8 @@ async function handleTest(): Promise<void> {
 
                 <!-- Config content: only when enabled -->
                 <CardContent v-if="form.enabled" class="flex flex-col gap-4 py-5">
-                    <InputField
-                        :label="t('app.settings.ai_section.provider')"
-                        :error="form.errors.provider"
-                        :hint="
-                            selectedProvider?.model && !selectedProvider.supportsCustomModel
-                                ? t('app.settings.ai_section.cheapest_model', { model: selectedProvider.model })
-                                : undefined
-                        "
-                    >
-                        <NativeSelect v-model="form.provider" class="w-full">
+                    <InputField :label="t('app.settings.ai_section.provider')" :error="form.errors.provider">
+                        <NativeSelect v-model="form.provider" class="w-full" @change="form.model = ''">
                             <NativeSelectOption value="" disabled>{{ t('app.settings.ai_section.select_provider') }}</NativeSelectOption>
                             <NativeSelectOption v-for="provider in providers" :key="provider.value" :value="provider.value">
                                 {{ provider.label }}
@@ -131,7 +123,7 @@ async function handleTest(): Promise<void> {
                     </InputField>
 
                     <InputField
-                        v-if="selectedProvider?.supportsCustomModel"
+                        v-if="selectedProvider"
                         :label="t('app.settings.ai_section.model')"
                         :error="form.errors.model"
                         :hint="t('app.settings.ai_section.model_hint', { model: selectedProvider.model })"
