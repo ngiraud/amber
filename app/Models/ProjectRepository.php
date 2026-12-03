@@ -53,9 +53,6 @@ class ProjectRepository extends Model
     #[Scope]
     protected function forActiveProjects(Builder $query): void
     {
-        $query->whereHas('project', function (Builder $q) {
-            /** @var \Illuminate\Database\Eloquent\Builder<Project> $q */
-            return $q->active(); // @phpstan-ignore varTag.nativeType
-        });
+        $query->whereIn('project_id', Project::active()->select('id'));
     }
 }

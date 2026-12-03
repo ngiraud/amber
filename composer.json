@@ -18,8 +18,8 @@
         "laravel/tinker": "^2.10.1",
         "laravel/wayfinder": "^0.1.11",
         "nativephp/desktop": "^2.1",
-        "spatie/laravel-pdf": "*",
-        "spatie/laravel-settings": "*"
+        "spatie/laravel-pdf": "^2.14",
+        "spatie/laravel-settings": "^3.10"
     },
     "require-dev": {
         "brianium/paratest": "^7.19",
@@ -94,7 +94,7 @@
         "post-update-cmd": [
             "@php artisan vendor:publish --tag=laravel-assets --ansi --force",
             "@php artisan boost:update --ansi",
-            "@php artisan native:install --force --quiet "
+            "@php artisan native:install --force --quiet --no-interaction"
         ],
         "post-root-package-install": [
             "@php -r \"file_exists('.env') || copy('.env.example', '.env');\""
@@ -107,9 +107,13 @@
         "pre-package-uninstall": [
             "Illuminate\\Foundation\\ComposerScripts::prePackageUninstall"
         ],
+        "native:electron": [
+            "cd vendor/nativephp/desktop/resources/electron && npm install --no-audit --no-fund && node node_modules/electron/install.js"
+        ],
         "native:dev": [
             "Composer\\Config::disableProcessTimeout",
-            "npx concurrently -k -c \"#93c5fd,#c4b5fd\" \"php artisan native:run --no-interaction -vvv\" \"npm run dev\" --names=app,vite"
+            "@native:electron",
+            "npx concurrently -k -c \"#93c5fd,#c4b5fd\" \"php artisan native:run --no-dependencies --no-interaction -vvv\" \"npm run dev\" --names=app,vite"
         ]
     },
     "extra": {

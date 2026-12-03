@@ -195,12 +195,10 @@ const period = computed(() => {
 
                                 <div class="flex gap-4 text-xs text-muted-foreground group-hover:text-accent-foreground/70">
                                     <span v-if="project.daily_rate_formatted">
-                                        <span class="font-medium">{{ project.daily_rate_formatted }}</span
-                                        >{{ t('app.common.per_day') }}
+                                        <span class="font-medium">{{ project.daily_rate_formatted }}</span>{{ t('app.common.per_day') }}
                                     </span>
                                     <span v-if="project.hourly_rate_formatted">
-                                        <span class="font-medium">{{ project.hourly_rate_formatted }}</span
-                                        >{{ t('app.common.per_hr') }}
+                                        <span class="font-medium">{{ project.hourly_rate_formatted }}</span>{{ t('app.common.per_hr') }}
                                     </span>
                                 </div>
                             </Link>
