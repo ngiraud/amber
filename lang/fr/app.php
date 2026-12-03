@@ -220,7 +220,8 @@ return [
             'api_key_placeholder' => 'sk-…',
             'api_key_hint_secure' => 'Chiffré localement. Envoyé uniquement à votre fournisseur choisi.',
             'api_key_hint_not_required' => 'Clé API non requise pour ce fournisseur',
-            'cheapest_model' => 'Modèle le moins cher : :model',
+            'model' => 'Modèle',
+            'model_hint' => 'Laissez vide pour utiliser :model. Avec Ollama, téléchargez d\'abord le modèle.',
             'summary_language' => 'Langue des résumés',
             'test_connection' => 'Tester la connexion',
             'connection_ok' => 'Connexion OK',
@@ -427,6 +428,7 @@ return [
         'lines_copied' => 'Copié dans le presse-papier',
         'ai_summaries' => 'Résumés IA',
         'ai_summaries_description' => 'Résumez chaque ligne d\'activité avec votre LLM.',
+        'ai_incomplete' => 'L\'IA n\'a pas pu résumer :count ligne(s). Elles gardent leur description d\'origine.',
         'month' => 'Mois',
         'year' => 'Année',
     ],
@@ -568,5 +570,13 @@ return [
                 'description' => 'Surveillance du système de fichiers en temps réel',
             ],
         ],
+    ],
+
+    'claude_code' => [
+        'not_installed' => 'Claude Code est introuvable sur cet ordinateur.',
+        'not_signed_in' => 'Claude Code n\'est pas connecté. Lancez « claude » dans un terminal, puis /login.',
+        'limit_reached' => 'La limite d\'utilisation de votre compte Claude est atteinte. Réessayez plus tard.',
+        'timed_out' => 'Claude Code a mis trop de temps à répondre.',
+        'failed' => 'Claude Code a renvoyé une erreur.',
     ],
 ];

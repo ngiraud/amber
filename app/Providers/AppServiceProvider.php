@@ -4,11 +4,15 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Ai\ClaudeCode\ClaudeCodeGateway;
+use App\Ai\ClaudeCode\ClaudeCodeProvider;
 use App\Services\ApplicationMenuService;
 use App\Services\FileWatcherService;
 use App\Services\MenuBarService;
 use App\Settings\GeneralSettings;
 use Carbon\CarbonImmutable;
+use Illuminate\Contracts\Events\Dispatcher;
+use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Facades\Date;
@@ -16,6 +20,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Vite;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
+use Laravel\Ai\AiManager;
 use Throwable;
 
 class AppServiceProvider extends ServiceProvider
@@ -35,6 +40,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        $this->configureAi();
         $this->configureCommands();
         $this->configureDates();
         $this->configureEvents();
@@ -44,6 +50,17 @@ class AppServiceProvider extends ServiceProvider
         $this->configureRelations();
         $this->configureResources();
         $this->configureVite();
+    }
+
+    protected function configureAi(): void
+    {
+        $this->callAfterResolving(AiManager::class, function (AiManager $manager): void {
+            $manager->extend('claude-code', fn (Application $app, array $config): ClaudeCodeProvider => new ClaudeCodeProvider(
+                $app->make(ClaudeCodeGateway::class),
+                $config,
+                $app->make(Dispatcher::class),
+            ));
+        });
     }
 
     protected function configureCommands(): void

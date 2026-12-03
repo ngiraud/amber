@@ -8,14 +8,14 @@ use App\Actions\Session\ReconstructDailySessions;
 use App\Enums\SessionReconstructMode;
 use App\Support\LocalDate;
 use Carbon\CarbonImmutable;
+use Illuminate\Console\Attributes\Description;
+use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 
+#[Description('Reconstruct sessions from activity events for a given date')]
+#[Signature('sessions:reconstruct {--date= : The date to reconstruct sessions for (defaults to today)}')]
 class ReconstructSessionsCommand extends Command
 {
-    protected $signature = 'sessions:reconstruct {--date= : The date to reconstruct sessions for (defaults to today)}';
-
-    protected $description = 'Reconstruct sessions from activity events for a given date';
-
     public function handle(ReconstructDailySessions $action): void
     {
         $date = $this->option('date') !== null

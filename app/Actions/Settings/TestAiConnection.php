@@ -9,6 +9,7 @@ use App\Ai\Agents\ReportSummarizer;
 use App\Exceptions\AiConnectionException;
 use App\Settings\AiSettings;
 use Laravel\Ai\Exceptions\AiException;
+use Laravel\Ai\Exceptions\InvalidApiKeyException;
 use Throwable;
 
 class TestAiConnection extends Action
@@ -26,10 +27,11 @@ class TestAiConnection extends Action
             $this->agent->prompt(
                 'Say "ok" and nothing else.',
                 provider: $this->settings->provider?->value,
+                model: $this->settings->model,
             );
 
             return true;
-        } catch (AiException $e) {
+        } catch (AiException|InvalidApiKeyException $e) {
             throw AiConnectionException::fromAiException($e);
         } catch (Throwable $e) {
             throw AiConnectionException::fromUnexpected($e);

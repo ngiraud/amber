@@ -1,89 +1,17 @@
-## Documentation
+# Conventions
 
-- Every documentated code should be exclusively in English.
+Pint, Rector, PHPStan, ESLint, Prettier, `vue-tsc` and the tests in `tests/Architecture/` already enforce formatting, imports, strict types and class shapes. This file only covers what they do not.
 
-## NativePHP Desktop Documentation
+- Write code, comments and documentation in English.
+- Never abbreviate variable names, except for the usual `$q` in a nested query closure.
+- Import classes with `use`, in docblocks too. Never write a fully qualified name in the code.
+- **Fix a PHPStan or TypeScript error at its source.** Never add `@phpstan-ignore`, a baseline entry, an `@var` that forces a type, `@ts-ignore` or `any`. An error that resists usually points at a design flaw: rework the code, or ask.
+- A docblock holds one or two sentences: the intent the code does not show. Do not comment what the code already says.
+- Never use try/catch in a controller. Throw an exception from `app/Exceptions/`, named after the failure (`SessionOverlapException`), which defines its own response in `render()`. Its message reaches the user.
+- An enum shown in the interface uses the `EnhanceEnum` trait and implements `label()`. Pass its choices to the front with `options()`.
+- Use contextual attributes (`#[Config]`, `#[Storage]`...) when they replace a manual lookup.
+- For NativePHP, read the documentation through Context7: `search-docs` does not cover it.
 
-- Always use Context7 MCP when I need library/API documentation for NativePHP
+## Definition of done
 
-## Namespace Imports
-
-- Always import classes with `use` statements at the top of the file
-- Never use fully qualified class names (FQCN) in the code body or docblocks
-
-## Eloquent
-
-- Never use `$fillable` or `$guarded` properties. We call `Model::unguard()` in AppServiceProvider and prefer application-wide unguarding.
-- Always use the `#[Scope]` attribute on protected methods instead of the `scope` prefix convention
-
-## Eloquent API Resources
-
-- Use `Resource::make()` instead of `new Resource()` in Controllers
-- Always pass models to Vue/Inertia via API Resources - never pass raw Eloquent models
-
-## Form Requests
-
-- Always use array syntax for validation rules, not pipe-delimited strings
-- Use `Rule::` classes for complex validations
-
-## Authorization
-
-- Define authorization in route definitions using `->can()`, not in controllers or Form Requests
-
-## Actions Pattern
-
-- Controllers MUST delegate all business logic to Action classes
-- Actions extend `App\Actions\Action` and implement a `handle()` method
-- Actions live in `app/Actions/{Domain}/` (e.g., `app/Actions/Teams/CreateTeam.php`)
-- Actions are singletons and use the `Fakeable` trait for testing
-- Always inject actions via dependency injection in controller methods, not `Action::make()`
-- Use **Verb + Noun** singular naming: `CreateTeam`, `SendMagicLink`, `DeleteUser`
-- Create separate actions for distinct operations
-- Prefer DTOs over arrays for action input (e.g., `CreateTeamData`)
-
-## Controllers
-
-- Never use try/catch in controllers - let Laravel's exception handler deal with exceptions
-- For custom error responses, create custom exception classes
-
-## Inertia Flash Messages
-
-- Use `Inertia::flash()` for one-time notifications
-- Separate `Inertia::flash()` call from `return` statement for better type safety
-
-## Attributes
-
-- Use Contextual Attributes whenever possible: `#[CurrentUser]`, etc.
-
-## DTOs
-
-- DTOs live in `app/Data/` (e.g., `app/Data/ProjectData.php`)
-- Use readonly constructor property promotion: `public readonly string $name`
-- DTOs are plain PHP objects — no Spatie Data dependency
-
-## Settings
-
-- App settings use `spatie/laravel-settings`; classes extend `Spatie\LaravelSettings\Settings`
-- Settings classes live in `app/Settings/` and define a `group()` method returning a snake_case string
-- Inject settings via dependency injection — never instantiate directly
-- Each settings domain has its own class: `GeneralSettings`, `ActivitySettings`, `AiSettings`, `ActivitySourceSettings`
-
-## Enums
-
-- Enums that need frontend serialization use the `EnhanceEnum` trait (`app/Enums/Concerns/EnhanceEnum.php`)
-- Enums using `EnhanceEnum` MUST implement a `label(): string` method — the trait requires it
-- The trait provides `toArray()`, `collect()`, `options()` for free
-- Use `options()` to pass enum choices to Vue/Inertia
-
-## Activity Sources
-
-- New activity sources implement `App\Services\ActivitySources\Contracts\ActivitySource`
-- Source classes live in `app/Services/ActivitySources/` and are named `{Name}ActivitySource`
-- Register the source by adding a case to `ActivityEventSourceType` enum — the source class is auto-discovered by convention via `guessActivitySource()`
-- Each source also needs a `SourceConfig` class in `app/Data/ActivitySourceConfigs/` (named `{Name}SourceConfig`) and a corresponding property in `ActivitySourceSettings`
-
-## Finalization
-
-- Before considering a feature complete, run `composer test:all`
-- This command runs: lint (Pint + Rector dry-run + ESLint + Prettier), static analysis (PHPStan), tests (Pest)
-- Do not commit if this command fails
+`composer test:all` passes: Pint, Rector, ESLint, Prettier, PHPStan, `vue-tsc` and Pest. While iterating, run only the affected tests.

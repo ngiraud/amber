@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Console\Commands\Debug;
 
+use Illuminate\Console\Attributes\Description;
+use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 use Illuminate\Process\Pipe;
 use Illuminate\Support\Facades\Process;
@@ -15,22 +17,10 @@ use function Laravel\Prompts\outro;
 use function Laravel\Prompts\spin;
 
 #[AsCommand(name: 'debug:export-activity-events')]
+#[Description('Export activity events to a JSON file for local debugging purposes')]
+#[Signature('debug:export-activity-events')]
 class ExportActivityEvents extends Command
 {
-    /**
-     * The name and signature of the console command.
-     *
-     * @var string
-     */
-    protected $signature = 'debug:export-activity-events';
-
-    /**
-     * The console command description.
-     *
-     * @var string
-     */
-    protected $description = 'Export activity events to a JSON file for local debugging purposes';
-
     /**
      * Execute the console command.
      */

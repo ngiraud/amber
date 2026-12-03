@@ -54,21 +54,12 @@ class ActivitySourceSettings extends Settings
     /** @param array<string, mixed> $data */
     public function mergeConfig(ActivityEventSourceType $type, array $data): self
     {
-        // @phpstan-ignore-next-line
-        $this->{$type->value} = $type->configClass()::fromArray(array_merge(
-            $this->configFor($type)->toArray(),
-            $data,
-        ));
-
-        return $this;
+        return $this->setConfig($type, array_merge($this->configFor($type)->toArray(), $data));
     }
 
     /** @param array<string, mixed> $data */
     public function setConfig(ActivityEventSourceType $type, array $data): self
     {
-        // @phpstan-ignore-next-line
-        $this->{$type->value} = $type->configClass()::fromArray($data);
-
-        return $this;
+        return $this->fill([$type->value => $type->configClass()::fromArray($data)]);
     }
 }

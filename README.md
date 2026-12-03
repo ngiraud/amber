@@ -13,20 +13,20 @@
 ## 🚀 About
 
 **Amber** is a privacy-first desktop application built with **NativePHP**. It helps you track your daily activities, manage projects, and generate intelligent
-reports without ever sending your sensitive data to the cloud.
+reports, with your data stored on your own machine.
 
 The app sits in your menu bar, silently recording your activity events (file changes, app usage, etc.) and uses local/secure AI to help you summarize your day into professional
 activity reports.
 
 ## ✨ Key Features
 
-- **🛡️ Privacy First:** All activity data is stored locally in a SQLite database. No tracking, no external servers.
+- **🛡️ Privacy First:** All activity data is stored locally in a SQLite database. No tracking. Nothing is sent to an AI provider unless you enable AI summaries, and Ollama can keep those local too.
 - **⌨️ Keyboard-First:** Command palette (`Cmd+K`) for quick navigation, creation, and session control. Native macOS menu hotkeys (`Cmd+1–7`, `Cmd+Shift+S/C/P`) for every action.
 - **⏱️ Smart Session Tracking:** Start, stop, and switch between projects directly from your menu bar. Add quick notes to an active session from the title bar.
 - **📁 Project & Client Management:** Organize your work by client and project for precise billing or personal tracking.
 - **🔍 Multi-Source Activity Detection:** Automatically capture activity from Git commits, GitHub PRs, Claude Code sessions, file system changes (fswatch), Gemini, Mistral Vibe, and Opencode.
 - **📅 Timeline & Time Entries:** Review, edit, and reconstruct your work sessions day by day with intelligent gap detection and rounding strategies. Log or edit manual sessions from suggested untracked gaps, automatically fitted around existing sessions. Reconstruct missing time directly from the dashboard.
-- **🤖 AI-Powered Reports:** Automatically summarize your activity into professional monthly reports (CRA) using the Laravel AI SDK — supports Mistral, OpenAI, Anthropic, and Ollama.
+- **🤖 AI-Powered Reports:** Automatically summarize your activity into professional monthly reports (CRA) using the Laravel AI SDK — supports Mistral, OpenAI, Anthropic, Gemini, Ollama, and the Claude Code installed on your computer (no API key needed).
 - **📊 Export Options:** Generate activity reports in PDF and Excel formats, ready to send to clients.
 - **🔔 Native Integration:** System notifications and a dedicated menu bar interface with real-time session status.
 - **🌍 Multi-Language:** Full UI localisation in English, French, and German — switchable from Settings > General without restarting.
@@ -94,13 +94,13 @@ open "amber://activity/sync"
 
 Amber is built with the latest modern web and desktop technologies:
 
-- **Framework:** [Laravel 12](https://laravel.com)
+- **Framework:** [Laravel 13](https://laravel.com)
 - **Desktop Engine:** [NativePHP](https://nativephp.com)
-- **Frontend:** [Vue 3](https://vuejs.org) with [Inertia.js v2](https://inertiajs.com)
+- **Frontend:** [Vue 3](https://vuejs.org) with [Inertia.js v3](https://inertiajs.com)
 - **Styling:** [Tailwind CSS v4](https://tailwindcss.com)
 - **Database:** SQLite
 - **AI Integration:** [Laravel AI SDK](https://github.com/laravel/ai)
-- **Testing:** [Pest 4](https://pestphp.com)
+- **Testing:** [Pest 5](https://pestphp.com)
 
 ## 📦 Installation
 

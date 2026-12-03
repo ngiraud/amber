@@ -5,29 +5,27 @@
         "gemini",
         "opencode"
     ],
+    "cloud": false,
     "guidelines": true,
     "herd_mcp": true,
     "mcp": true,
     "nightwatch_mcp": false,
     "packages": [
-        "laravel/ai",
         "spatie/laravel-pdf"
     ],
     "sail": false,
     "skills": [
+        "infer-conventions",
+        "ai-sdk-development",
         "laravel-best-practices",
+        "testing-best-practices",
         "wayfinder-development",
-        "pest-testing",
         "inertia-vue-development",
         "tailwindcss-development",
-        "ai-sdk-development",
         "laravel-pdf",
         "complete-feature",
         "create-feature",
-        "create-pr",
         "implement-feature",
-        "update-boost",
-        "update-docs",
-        "validate-feature"
+        "review-feature"
     ]
 }

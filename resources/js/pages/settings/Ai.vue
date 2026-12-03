@@ -2,6 +2,7 @@
 import { Form, useForm, usePage } from '@inertiajs/vue3';
 import { Check, Loader2, XIcon } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
+import { toast } from 'vue-sonner';
 import InputField from '@/components/InputField.vue';
 import SettingsLayout from '@/components/settings/SettingsLayout.vue';
 import { Button } from '@/components/ui/button';
@@ -28,6 +29,7 @@ const form = useForm({
     enabled: props.aiSettings.enabled,
     provider: props.aiSettings.provider ?? '',
     api_key: props.aiSettings.api_key ?? '',
+    model: props.aiSettings.model ?? '',
     summary_language: props.aiSettings.summary_language ?? page.props.display_locale,
 });
 
@@ -73,6 +75,10 @@ async function handleTest(): Promise<void> {
         });
         const data = await response.json();
         testStatus.value = data.success ? 'ok' : 'fail';
+
+        if (data.error) {
+            toast.error(data.error);
+        }
     } catch {
         testStatus.value = 'fail';
     }
@@ -94,12 +100,8 @@ async function handleTest(): Promise<void> {
 
                 <!-- Config content: only when enabled -->
                 <CardContent v-if="form.enabled" class="flex flex-col gap-4 py-5">
-                    <InputField
-                        :label="t('app.settings.ai_section.provider')"
-                        :error="form.errors.provider"
-                        :hint="selectedProvider?.model ? t('app.settings.ai_section.cheapest_model', { model: selectedProvider.model }) : undefined"
-                    >
-                        <NativeSelect v-model="form.provider" class="w-full">
+                    <InputField :label="t('app.settings.ai_section.provider')" :error="form.errors.provider">
+                        <NativeSelect v-model="form.provider" class="w-full" @change="form.model = ''">
                             <NativeSelectOption value="" disabled>{{ t('app.settings.ai_section.select_provider') }}</NativeSelectOption>
                             <NativeSelectOption v-for="provider in providers" :key="provider.value" :value="provider.value">
                                 {{ provider.label }}
@@ -123,6 +125,15 @@ async function handleTest(): Promise<void> {
                             :placeholder="t('app.settings.ai_section.api_key_placeholder')"
                             :disabled="!selectedProvider?.requiresApiKey"
                         />
+                    </InputField>
+
+                    <InputField
+                        v-if="selectedProvider"
+                        :label="t('app.settings.ai_section.model')"
+                        :error="form.errors.model"
+                        :hint="t('app.settings.ai_section.model_hint', { model: selectedProvider.model })"
+                    >
+                        <Input v-model="form.model" class="font-mono" :placeholder="selectedProvider.model" />
                     </InputField>
 
                     <InputField :label="t('app.settings.ai_section.summary_language')" :error="form.errors.summary_language">

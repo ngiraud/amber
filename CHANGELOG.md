@@ -12,12 +12,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Finished manual sessions can be edited (project, times, description, notes) from session lists and the session page
 - The past session form suggests the untracked gaps of the selected day, filling the start and end times in one click
 - The past session form is pre-filled with sensible times: from the last session until now for today, or right after the last session for a past day
+- The model used for AI summaries can be chosen in the settings
+- AI summaries can use the Claude Code installed on the computer, without an API key
+- Testing the AI connection shows why it failed
 
 ### Changed
 
 - Manual sessions overlapping other sessions of the same project are fitted to the available time, creating one session per gap when needed; existing sessions are never altered by this
 - Sessions can no longer be logged in the future
 - Hours and minutes are typed in number fields instead of being picked from dropdowns
+- Upgraded to Electron 45, Laravel 13, Inertia 3, Laravel AI 1, Pest 5 and Vite 8, clearing the known security advisories
+- `composer test:all` also checks TypeScript types and the application's architecture
+- `composer native:dev` downloads the Electron binary when it is missing
+- AI errors tell apart an invalid API key, exhausted credits and an unreachable provider
 
 ### Fixed
 
@@ -25,6 +32,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Reconstruction runs in a transaction, so replaced auto sessions are restored if it fails
 - Reconstructed sessions no longer end in the future or run over the next block
 - Sessions, dashboard, timeline, reconstruction and reports now use the calendar day of the display timezone instead of UTC, so work done right after midnight is no longer counted on the previous day
+- Calendars follow the display language
+- AI summaries of a report no longer stop at the first error: rate limited requests are retried, and lines skipped by the model are asked again
 
 ---
 

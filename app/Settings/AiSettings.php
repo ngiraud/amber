@@ -16,6 +16,9 @@ class AiSettings extends Settings
 
     public ?string $api_key;
 
+    /** Model to use instead of the provider's default one. */
+    public ?string $model;
+
     public string $summary_language;
 
     public static function group(): string

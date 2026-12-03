@@ -3,7 +3,12 @@
 declare(strict_types=1);
 
 use App\Exceptions\AiConnectionException;
+use GuzzleHttp\Psr7\Response as PsrResponse;
+use Illuminate\Http\Client\Response;
 use Laravel\Ai\Exceptions\AiException;
+use Laravel\Ai\Exceptions\InsufficientCreditsException;
+use Laravel\Ai\Exceptions\InvalidApiKeyException;
+use Laravel\Ai\Exceptions\ProviderConnectionException;
 use Laravel\Ai\Exceptions\ProviderOverloadedException;
 use Laravel\Ai\Exceptions\RateLimitedException;
 
@@ -27,6 +32,27 @@ describe('AiConnectionException', function () {
 
             expect($exception->getMessage())->toBe('The AI provider is currently overloaded. Please try again later.')
                 ->and($exception->getPrevious())->toBe($e);
+        });
+
+        it('maps an InvalidApiKeyException to an invalid API key message', function () {
+            $e = new InvalidApiKeyException('openai', new Response(new PsrResponse(401)));
+
+            $exception = AiConnectionException::fromAiException($e);
+
+            expect($exception->getMessage())->toBe('Invalid API key. Please check your AI settings.')
+                ->and($exception->getPrevious())->toBe($e);
+        });
+
+        it('maps an InsufficientCreditsException to a credits message', function () {
+            $exception = AiConnectionException::fromAiException(InsufficientCreditsException::forProvider('openai'));
+
+            expect($exception->getMessage())->toBe('Your AI provider account has run out of credits or reached its quota.');
+        });
+
+        it('maps a ProviderConnectionException to a connection message', function () {
+            $exception = AiConnectionException::fromAiException(ProviderConnectionException::forProvider('ollama'));
+
+            expect($exception->getMessage())->toBe('Unable to connect to the AI provider. Please check your settings.');
         });
 
         it('maps a 401 AiException to an invalid API key message', function () {

@@ -42,7 +42,7 @@ async function pickFolder(): Promise<void> {
             type="text"
             :placeholder="props.placeholder ?? '/Users/me/code/my-folder'"
             class="font-mono"
-            @update:model-value="(v) => emit('update:modelValue', String(v))"
+            @update:model-value="(v: string | number) => emit('update:modelValue', String(v))"
         />
         <InputGroupAddon align="inline-end">
             <InputGroupButton type="button" size="icon-xs" :disabled="picking" @click="pickFolder">

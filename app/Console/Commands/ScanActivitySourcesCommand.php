@@ -11,17 +11,17 @@ use App\Events\ActivityBackfillCompleted;
 use App\Settings\ActivitySettings;
 use App\Support\LocalDate;
 use Carbon\CarbonImmutable;
+use Illuminate\Console\Attributes\Description;
+use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Event;
 
+#[Description('Scan activity sources and record detected events')]
+#[Signature('activity:scan {source?} {--since= : Relative time string (e.g., "1 hour ago")}')]
 class ScanActivitySourcesCommand extends Command
 {
     /** Lookback window in minutes: scan runs every minute, +2 absorbs cron jitter */
     private const int SCAN_WINDOW_MINUTES = 3;
-
-    protected $signature = 'activity:scan {source?} {--since= : Relative time string (e.g., "1 hour ago")}';
-
-    protected $description = 'Scan activity sources and record detected events';
 
     public function handle(ScanActivitySources $scanActivitySources, ReconstructSessionsFromDate $reconstructSessionsFromDate, ActivitySettings $settings): void
     {

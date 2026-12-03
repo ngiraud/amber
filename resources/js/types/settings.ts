@@ -25,5 +25,6 @@ export type AiSettings = {
     enabled: boolean;
     provider: string | null;
     api_key: string | null;
+    model: string | null;
     summary_language: string;
 };

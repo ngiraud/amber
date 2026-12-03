@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { router, usePage } from '@inertiajs/vue3';
 import { Monitor, Moon, Sun } from 'lucide-vue-next';
+import type { LucideIcon } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { SidebarMenuButton } from '@/components/ui/sidebar';
@@ -15,7 +16,7 @@ const open = ref(false);
 
 const currentTheme = computed(() => (page.props.generalSettings as GeneralSettings)?.theme || 'system');
 
-const themes = computed(() => [
+const themes = computed<{ value: Appearance; Icon: LucideIcon; label: string }[]>(() => [
     { value: 'light', Icon: Sun, label: t('app.settings.theme.light') },
     { value: 'dark', Icon: Moon, label: t('app.settings.theme.dark') },
     { value: 'system', Icon: Monitor, label: t('app.settings.theme.system') },

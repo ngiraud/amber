@@ -42,12 +42,8 @@ function editSession(): void {
 const isActive = computed(() => !props.session.ended_at);
 
 function formatMinutes(minutes: number | null): string {
-    if (!minutes && !isActive.value) {
-        return '—';
-    }
-
-    if (!minutes && isActive.value) {
-        return 'Running...';
+    if (!minutes) {
+        return isActive.value ? 'Running...' : '—';
     }
 
     const h = Math.floor(minutes / 60);

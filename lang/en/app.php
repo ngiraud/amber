@@ -220,7 +220,8 @@ return [
             'api_key_placeholder' => 'sk-…',
             'api_key_hint_secure' => 'Encrypted locally. Only sent to your chosen provider.',
             'api_key_hint_not_required' => 'API key not required for this provider',
-            'cheapest_model' => 'Cheapest model: :model',
+            'model' => 'Model',
+            'model_hint' => 'Leave empty to use :model. With Ollama, download the model first.',
             'summary_language' => 'Summary language',
             'test_connection' => 'Test connection',
             'connection_ok' => 'Connection OK',
@@ -427,6 +428,7 @@ return [
         'lines_copied' => 'Copied to clipboard',
         'ai_summaries' => 'AI summaries',
         'ai_summaries_description' => 'Summarize each activity line with your LLM.',
+        'ai_incomplete' => 'AI could not summarize :count line(s). They keep their original description.',
         'month' => 'Month',
         'year' => 'Year',
     ],
@@ -568,5 +570,13 @@ return [
                 'description' => 'Real-time file system monitoring',
             ],
         ],
+    ],
+
+    'claude_code' => [
+        'not_installed' => 'Claude Code was not found on this computer.',
+        'not_signed_in' => 'Claude Code is not signed in. Run "claude" in a terminal, then /login.',
+        'limit_reached' => 'The usage limit of your Claude account is reached. Please try again later.',
+        'timed_out' => 'Claude Code took too long to answer.',
+        'failed' => 'Claude Code returned an error.',
     ],
 ];
