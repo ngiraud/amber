@@ -45,7 +45,7 @@ class GenerateActivityReportJob implements ShouldQueue
         $sessions = Session::query()
             ->whereIn('project_id', $projectIds)
             ->whereNotNull('ended_at')
-            ->whereBetween('started_at', [$dateFromYearAndMonth->startOfMonth(), $dateFromYearAndMonth->endOfMonth()])
+            ->whereBetween('date', [$dateFromYearAndMonth->startOfMonth(), $dateFromYearAndMonth->endOfMonth()])
             ->get();
 
         $groups = [];

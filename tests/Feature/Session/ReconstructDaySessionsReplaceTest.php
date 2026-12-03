@@ -14,7 +14,10 @@ use Illuminate\Support\Facades\Event;
 pest()->group('actions', 'session');
 
 describe('ReconstructDailySessions replace mode', function () {
-    beforeEach(fn () => Event::fake());
+    beforeEach(function () {
+        Event::fake();
+        $this->travelTo(CarbonImmutable::today()->setTime(18, 0));
+    });
 
     it('deletes existing auto sessions before reconstructing when replaceAuto is true', function () {
         $project = Project::factory()->create();

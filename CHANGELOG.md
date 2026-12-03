@@ -5,6 +5,29 @@ All notable changes to Amber will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- Finished manual sessions can be edited (project, times, description, notes) from session lists and the session page
+- The past session form suggests the untracked gaps of the selected day, filling the start and end times in one click
+- The past session form is pre-filled with sensible times: from the last session until now for today, or right after the last session for a past day
+
+### Changed
+
+- Manual sessions overlapping other sessions of the same project are fitted to the available time, creating one session per gap when needed; existing sessions are never altered by this
+- Sessions can no longer be logged in the future
+- Hours and minutes are typed in number fields instead of being picked from dropdowns
+
+### Fixed
+
+- Reconstruction discarded a whole block of activity as soon as it overlapped a manual, running or previously reconstructed session; it now keeps all the time around it
+- Reconstruction runs in a transaction, so replaced auto sessions are restored if it fails
+- Reconstructed sessions no longer end in the future or run over the next block
+- Sessions, dashboard, timeline, reconstruction and reports now use the calendar day of the display timezone instead of UTC, so work done right after midnight is no longer counted on the previous day
+
+---
+
 ## [0.11.0] — 2026-06-30
 
 ### Added

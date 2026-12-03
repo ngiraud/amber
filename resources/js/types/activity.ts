@@ -127,3 +127,9 @@ export type ActivityReportProgressPayload = {
     step: string;
     message?: string | null;
 };
+
+export interface SessionGap {
+    started_at: string;
+    ended_at: string;
+    minutes: number;
+}

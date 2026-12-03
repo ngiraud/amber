@@ -13,7 +13,10 @@ use Illuminate\Support\Facades\Event;
 pest()->group('actions', 'session');
 
 describe('ReconstructDaySessions action', function () {
-    beforeEach(fn () => Event::fake());
+    beforeEach(function () {
+        Event::fake();
+        $this->travelTo(CarbonImmutable::today()->setTime(18, 0));
+    });
 
     it('creates sessions from activity event blocks', function () {
         $project = Project::factory()->create();

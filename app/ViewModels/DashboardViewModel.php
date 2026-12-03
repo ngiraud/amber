@@ -7,7 +7,7 @@ namespace App\ViewModels;
 use App\Actions\Onboarding\GetOnboardingState;
 use App\Http\Resources\SessionResource;
 use App\Models\Session;
-use Carbon\CarbonImmutable;
+use App\Support\LocalDate;
 use Inertia\ProvidesInertiaProperties;
 use Inertia\RenderContext;
 
@@ -17,7 +17,7 @@ class DashboardViewModel implements ProvidesInertiaProperties
 
     public function toInertiaProperties(RenderContext $context): array
     {
-        $today = CarbonImmutable::today();
+        $today = LocalDate::today();
 
         $sessions = Session::query()
             ->with('project.client')

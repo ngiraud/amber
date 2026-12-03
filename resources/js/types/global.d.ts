@@ -42,6 +42,7 @@ declare module '@inertiajs/core' {
             activeSession: Session | null;
             currentActivity: CurrentActivity[] | null;
             projects?: Project[];
+            todayLastSessionEnd?: string | null;
             hotkeys: Array<{ value: string; label: string }>;
             [key: string]: unknown;
         };

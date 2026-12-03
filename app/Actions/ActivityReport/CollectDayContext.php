@@ -8,6 +8,7 @@ use App\Actions\Action;
 use App\Data\DayContext;
 use App\Models\ActivityEvent;
 use App\Models\Project;
+use App\Support\LocalDate;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 
@@ -18,7 +19,7 @@ class CollectDayContext extends Action
         $events = ActivityEvent::query()
             ->where('project_id', $project->id)
             ->whereNotNull('session_id')
-            ->whereBetween('occurred_at', [$date->startOfDay(), $date->endOfDay()])
+            ->whereBetween('occurred_at', LocalDate::bounds($date))
             ->orderBy('occurred_at')
             ->get();
 

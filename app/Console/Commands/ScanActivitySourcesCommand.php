@@ -9,6 +9,7 @@ use App\Actions\Session\ReconstructSessionsFromDate;
 use App\Enums\ActivityEventSourceType;
 use App\Events\ActivityBackfillCompleted;
 use App\Settings\ActivitySettings;
+use App\Support\LocalDate;
 use Carbon\CarbonImmutable;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Event;
@@ -60,13 +61,13 @@ class ScanActivitySourcesCommand extends Command
         $this->info("Recorded {$result->count()} activity event(s).");
 
         if ($isBackfill && $result->isNotEmpty()) {
-            $sessions = $reconstructSessionsFromDate->handle($since->startOfDay());
+            $sessions = $reconstructSessionsFromDate->handle(LocalDate::fromInstant($since));
 
             Event::dispatch(new ActivityBackfillCompleted(
                 eventsCount: $result->count(),
                 sessionsCount: $sessions->count(),
                 period: $since->diffAsCarbonInterval($until)->cascade()->forHumans(),
-                since: $since->toDateString(),
+                since: LocalDate::fromInstant($since)->toDateString(),
             ));
         }
     }

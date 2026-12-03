@@ -14,7 +14,10 @@ use Illuminate\Support\Facades\Event;
 pest()->group('actions', 'session');
 
 describe('ReconstructSessionsFromDate action', function () {
-    beforeEach(fn () => Event::fake());
+    beforeEach(function () {
+        Event::fake();
+        $this->travelTo(CarbonImmutable::today()->setTime(18, 0));
+    });
 
     it('reconstructs sessions across multiple days', function () {
         $project = Project::factory()->create();

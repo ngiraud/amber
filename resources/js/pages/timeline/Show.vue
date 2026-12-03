@@ -227,5 +227,5 @@ onUnmounted(() => window.removeEventListener('keydown', onKeyDown));
         </div>
     </AppLayout>
 
-    <LogPastSessionSheet v-model:open="logSessionOpen" :date="date" />
+    <LogPastSessionSheet v-model:open="logSessionOpen" :date="date" :last-ended-at="session_stats.last_ended_at" />
 </template>

@@ -59,6 +59,7 @@ export type Session = {
     notes: string | null;
     description: string | null;
     is_validated: boolean;
+    is_editable: boolean;
     created_at: string;
     updated_at: string;
     project?: Project;

@@ -15,6 +15,7 @@ use App\Http\Controllers\ProjectRepositoryController;
 use App\Http\Controllers\ReconstructActivityController;
 use App\Http\Controllers\RegenerateActivityReportController;
 use App\Http\Controllers\SessionController;
+use App\Http\Controllers\SessionGapController;
 use App\Http\Controllers\SessionTimerController;
 use App\Http\Controllers\Settings\ActivitySettingsController;
 use App\Http\Controllers\Settings\ActivitySourceSettingsController;
@@ -71,8 +72,10 @@ Route::post('/sessions/reconstruct-from', [SessionTimerController::class, 'recon
 
 // Sessions — CRUD
 Route::get('/sessions', [SessionController::class, 'index'])->name('sessions.index');
+Route::get('/sessions/gaps', SessionGapController::class)->name('sessions.gaps');
 Route::get('/sessions/{session}', [SessionController::class, 'show'])->name('sessions.show');
 Route::post('/sessions', [SessionController::class, 'store'])->name('sessions.store');
+Route::put('/sessions/{session}/manual', [SessionController::class, 'updateManual'])->name('sessions.update-manual');
 Route::patch('/sessions/{session}', [SessionController::class, 'update'])->name('sessions.update');
 Route::delete('/sessions/{session}', [SessionController::class, 'destroy'])->name('sessions.destroy');
 

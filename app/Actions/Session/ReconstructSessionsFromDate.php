@@ -7,6 +7,7 @@ namespace App\Actions\Session;
 use App\Actions\Action;
 use App\Enums\SessionReconstructMode;
 use App\Models\Session;
+use App\Support\LocalDate;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 
@@ -23,7 +24,7 @@ class ReconstructSessionsFromDate extends Action
     {
         $generated = collect();
         $date = $from;
-        $today = CarbonImmutable::today();
+        $today = LocalDate::today();
 
         while ($date->lte($today)) {
             $sessions = $this->reconstructDailySessions->handle($date, null, $mode);
