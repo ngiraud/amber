@@ -19,12 +19,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Sessions can no longer be logged in the future
 - Hours and minutes are typed in number fields instead of being picked from dropdowns
 
+- Upgraded to Electron 45, Laravel 13, Inertia 3, Laravel AI 1, Pest 5 and Vite 8, clearing the known security advisories
+- `composer test:all` also checks TypeScript types and the application's architecture
+- `composer native:dev` downloads the Electron binary when it is missing
+- AI errors tell apart an invalid API key, exhausted credits and an unreachable provider
+
 ### Fixed
 
 - Reconstruction discarded a whole block of activity as soon as it overlapped a manual, running or previously reconstructed session; it now keeps all the time around it
 - Reconstruction runs in a transaction, so replaced auto sessions are restored if it fails
 - Reconstructed sessions no longer end in the future or run over the next block
 - Sessions, dashboard, timeline, reconstruction and reports now use the calendar day of the display timezone instead of UTC, so work done right after midnight is no longer counted on the previous day
+- Calendars follow the display language
 
 ---
 

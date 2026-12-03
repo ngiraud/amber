@@ -94,13 +94,13 @@ open "amber://activity/sync"
 
 Amber is built with the latest modern web and desktop technologies:
 
-- **Framework:** [Laravel 12](https://laravel.com)
+- **Framework:** [Laravel 13](https://laravel.com)
 - **Desktop Engine:** [NativePHP](https://nativephp.com)
-- **Frontend:** [Vue 3](https://vuejs.org) with [Inertia.js v2](https://inertiajs.com)
+- **Frontend:** [Vue 3](https://vuejs.org) with [Inertia.js v3](https://inertiajs.com)
 - **Styling:** [Tailwind CSS v4](https://tailwindcss.com)
 - **Database:** SQLite
 - **AI Integration:** [Laravel AI SDK](https://github.com/laravel/ai)
-- **Testing:** [Pest 4](https://pestphp.com)
+- **Testing:** [Pest 5](https://pestphp.com)
 
 ## 📦 Installation
 

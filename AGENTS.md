@@ -1,148 +1,76 @@
 <laravel-boost-guidelines>
+=== .ai/architecture rules ===
+
+# Architecture
+
+Product context, vocabulary and past decisions are in `.ai/context.md`. Read it before designing a feature.
+
+Code is organized by layer, then by domain (`Activity`, `ActivityReport`, `Client`, `Project`, `Session`, `Settings`...):
+
+| Layer | Role |
+| --- | --- |
+| `app/Actions/<Domain>/` | All business logic, one operation per class |
+| `app/Data/` | Plain readonly DTOs passed between layers |
+| `app/ViewModels/` | Read side: the queries and figures a page needs, as Inertia props |
+| `app/Services/` | Integrations and long-lived objects: activity sources, menu bar, file watcher |
+| `app/Settings/` | User settings, through `spatie/laravel-settings` |
+| `app/Support/` | Small helpers without business logic, such as `LocalDate` |
+
+## Actions
+
+- An action extends `App\Actions\Action` and exposes `handle()`. Name it verb + singular noun: `CreateClient`, `LogPastSession`.
+- Inject actions, in controllers as in other actions. `Action::make()` is for tests and for places without injection, such as an enum.
+- Take a DTO rather than an array as soon as there are several related values.
+- Reuse the existing action instead of writing to its model directly. A session is always created through `CreateSession`, which computes its day, its duration and its rounding.
+- Wrap several dependent writes in `DB::transaction()`.
+
+## Performance
+
+`activity:scan` runs every minute and `sessions:reconstruct` every five, on the user's laptop, next to their own work:
+
+- Never query inside a loop over events, sessions or days. Load once, then group.
+- Compute totals in SQL, not by loading models to add them up.
+- `activity_events` grows without limit: bound every query on it by date, and paginate lists with a cursor.
+- Lazy loading throws (`Model::shouldBeStrict()`): eager load what the resource reads.
+
 === .ai/conventions rules ===
 
-## Documentation
+# Conventions
 
-- Every documentated code should be exclusively in English.
+Pint, Rector, PHPStan, ESLint, Prettier, `vue-tsc` and the tests in `tests/Architecture/` already enforce formatting, imports, strict types and class shapes. This file only covers what they do not.
 
-## NativePHP Desktop Documentation
+- Write code, comments and documentation in English.
+- Never abbreviate variable names, except for the usual `$q` in a nested query closure.
+- Import classes with `use`, in docblocks too. Never write a fully qualified name in the code.
+- **Fix a PHPStan or TypeScript error at its source.** Never add `@phpstan-ignore`, a baseline entry, an `@var` that forces a type, `@ts-ignore` or `any`. An error that resists usually points at a design flaw: rework the code, or ask.
+- A docblock holds one or two sentences: the intent the code does not show. Do not comment what the code already says.
+- Never use try/catch in a controller. Throw an exception from `app/Exceptions/`, named after the failure (`SessionOverlapException`), which defines its own response in `render()`. Its message reaches the user.
+- An enum shown in the interface uses the `EnhanceEnum` trait and implements `label()`. Pass its choices to the front with `options()`.
+- Use contextual attributes (`#[Config]`, `#[Storage]`...) when they replace a manual lookup.
+- For NativePHP, read the documentation through Context7: `search-docs` does not cover it.
 
-- Always use Context7 MCP when I need library/API documentation for NativePHP
+## Definition of done
 
-## Namespace Imports
+`composer test:all` passes: Pint, Rector, ESLint, Prettier, PHPStan, `vue-tsc` and Pest. While iterating, run only the affected tests.
 
-- Always import classes with `use` statements at the top of the file
-- Never use fully qualified class names (FQCN) in the code body or docblocks
+=== .ai/git rules ===
 
-## Eloquent
+# Git
 
-- Never use `$fillable` or `$guarded` properties. We call `Model::unguard()` in AppServiceProvider and prefer application-wide unguarding.
-- Always use the `#[Scope]` attribute on protected methods instead of the `scope` prefix convention
+- The default branch is `main`. Feature branches are named `feature/<slug>`, in kebab-case.
+- Commit only when asked. Running `/complete-feature` is that approval for its local commits.
+- Always ask before pushing.
+- Pull requests are squash-merged: update a branch by rebasing it, never by merging `main` into it.
+- Never bypass a check to make a commit pass. Fix the cause.
 
-## Eloquent API Resources
+## Commits
 
-- Use `Resource::make()` instead of `new Resource()` in Controllers
-- Always pass models to Vue/Inertia via API Resources - never pass raw Eloquent models
+Conventional Commits in English: `<type>: <subject>`, for example `feat: suggest gaps when logging a past session`.
 
-## Form Requests
-
-- Always use array syntax for validation rules, not pipe-delimited strings
-- Use `Rule::` classes for complex validations
-
-## Authorization
-
-- Define authorization in route definitions using `->can()`, not in controllers or Form Requests
-
-## Actions Pattern
-
-- Controllers MUST delegate all business logic to Action classes
-- Actions extend `App\Actions\Action` and implement a `handle()` method
-- Actions live in `app/Actions/{Domain}/` (e.g., `app/Actions/Teams/CreateTeam.php`)
-- Actions are singletons and use the `Fakeable` trait for testing
-- Always inject actions via dependency injection in controller methods, not `Action::make()`
-- Use **Verb + Noun** singular naming: `CreateTeam`, `SendMagicLink`, `DeleteUser`
-- Create separate actions for distinct operations
-- Prefer DTOs over arrays for action input (e.g., `CreateTeamData`)
-
-## Controllers
-
-- Never use try/catch in controllers - let Laravel's exception handler deal with exceptions
-- For custom error responses, create custom exception classes
-
-## Inertia Flash Messages
-
-- Use `Inertia::flash()` for one-time notifications
-- Separate `Inertia::flash()` call from `return` statement for better type safety
-
-## Attributes
-
-- Use Contextual Attributes whenever possible: `#[CurrentUser]`, etc.
-
-## DTOs
-
-- DTOs live in `app/Data/` (e.g., `app/Data/ProjectData.php`)
-- Use readonly constructor property promotion: `public readonly string $name`
-- DTOs are plain PHP objects — no Spatie Data dependency
-
-## Settings
-
-- App settings use `spatie/laravel-settings`; classes extend `Spatie\LaravelSettings\Settings`
-- Settings classes live in `app/Settings/` and define a `group()` method returning a snake_case string
-- Inject settings via dependency injection — never instantiate directly
-- Each settings domain has its own class: `GeneralSettings`, `ActivitySettings`, `AiSettings`, `ActivitySourceSettings`
-
-## Enums
-
-- Enums that need frontend serialization use the `EnhanceEnum` trait (`app/Enums/Concerns/EnhanceEnum.php`)
-- Enums using `EnhanceEnum` MUST implement a `label(): string` method — the trait requires it
-- The trait provides `toArray()`, `collect()`, `options()` for free
-- Use `options()` to pass enum choices to Vue/Inertia
-
-## Activity Sources
-
-- New activity sources implement `App\Services\ActivitySources\Contracts\ActivitySource`
-- Source classes live in `app/Services/ActivitySources/` and are named `{Name}ActivitySource`
-- Register the source by adding a case to `ActivityEventSourceType` enum — the source class is auto-discovered by convention via `guessActivitySource()`
-- Each source also needs a `SourceConfig` class in `app/Data/ActivitySourceConfigs/` (named `{Name}SourceConfig`) and a corresponding property in `ActivitySourceSettings`
-
-## Finalization
-
-- Before considering a feature complete, run `composer test:all`
-- This command runs: lint (Pint + Rector dry-run + ESLint + Prettier), static analysis (PHPStan), tests (Pest)
-- Do not commit if this command fails
-
-=== .ai/testing rules ===
-
-# Testing Guidelines
-
-## Test Organization
-
-- Name test classes by **action**, not by controller: `UpdateTeamTest` not `TeamControllerTest`
-- Organize tests by domain using **singular** naming: `tests/Feature/Team/`, `tests/Feature/Billing/`
-- Group related controller methods in the same test file
-- Name `describe()` blocks using **action-centric** names: `describe('update team', ...)`
-
-## Test Groups
-
-- Always define `pest()->group()` **after** `use` imports, before the first test
-- Use **technical layer** groups: `actions`, `models`, `jobs`, `policies`, `controllers`, `commands`, `middleware`
-- Use **business domain** groups: `billing`, `auth`, `team`, `user`, `subscription`, `api`
-
-```php
-use App\Models\Team;
-
-pest()->group('controllers', 'team');
-
-test('user can update team name', function () { ... });
-```
-
-## TestCase Configuration
-
-- `RefreshDatabase` is in the base `TestCase` - never add it in individual tests
-- Prefer Pest's `expect()` over PHPUnit's `$this->assert*()`
-- Always use model factories; check for custom states before manually setting attributes
-
-## Testing Strategy
-
-- Test functionality through Actions (unit tests), not through Controllers
-- Use `Action::fake()` in feature tests to verify Controllers delegate to Actions
-- Order tests: happy path first, edge cases, then error cases
-
-### Action Delegation
-
-```php
-test('it delegates to CreateTeam action', function () {
-    $user = User::factory()->create();
-
-    CreateTeam::fake()
-        ->shouldReceive('handle')
-        ->once()
-        ->with(
-            Mockery::on(fn ($arg) => $arg->id === $user->id),
-            Mockery::on(fn ($arg) => $arg['name'] === 'My Team')
-        );
-});
-```
+- The subject is imperative, lowercase, under 70 characters, without a trailing period.
+- Add a body only to explain a why that the subject does not carry.
+- One commit is one logical change, with its tests.
+- `[skip ci]` is only for a change that touches neither the code nor its dependencies.
 
 === foundation rules ===
 
@@ -241,7 +169,6 @@ This project has domain-specific skills available in `**/skills/**`. You MUST ac
 # Deployment
 
 - Laravel can be deployed using [Laravel Cloud](https://cloud.laravel.com/), which is the fastest way to deploy and scale production Laravel applications.
-- Activate the `deploying-to-cloud` skill whenever deploying to Laravel Cloud, configuring Cloud environments or resources, using the Cloud CLI, or troubleshooting Cloud deployments.
 
 === herd rules ===
 

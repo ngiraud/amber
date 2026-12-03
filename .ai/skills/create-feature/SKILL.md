@@ -1,57 +1,40 @@
 ---
 name: create-feature
-description: Create a branch and plan for a new feature, saving it to .ai/plans/.
+description: Prepares a new feature by scoping it, creating its branch, and writing an approved plan to .ai/plans/. Use when the user starts a feature with /create-feature.
+disable-model-invocation: true
 ---
 
-# Skill: create-feature
+# Create a feature
 
-Create a branch and write a detailed plan for a new feature. Implementation happens separately with `/implement-feature`.
+The result is an approved plan in `.ai/plans/<slug>.md`, on the right branch. No feature code is written here.
 
-## Usage
+## 1. Scope
 
-```
-/create-feature <feature-name> [main] [ClaudeModel]
-```
+Start from what the user gave with the command: an idea, notes or an issue. If there is nothing, ask what the feature is.
 
-### Parameters
+Then settle, in a single `AskUserQuestion` call, only what the command did not say:
 
-- `<feature-name>` — (**required**) name of the feature, used for the branch and plan file name
-- `main` — (**optional**) literal keyword; if present, stay on `main` instead of creating a feature branch
-- `ClaudeModel` — (**optional**) model to use for planning, e.g. `opus` or `sonnet`; if present, skip asking about the model
+- the **slug**, in kebab-case, with your suggestion first
+- **where to work**: a new branch from `main` (the default), or the current branch
 
-If a parameter is missing, ask about it before proceeding.
+For a new branch, run `git fetch origin`, then `git checkout --no-track -b feature/<slug> origin/main`. Ask first if the working tree is not clean.
 
-## Steps
+## 2. Plan
 
-### 1. Setup
+Enter plan mode. Read `.ai/context.md`, the rules in `.ai/rules/` that match the files in scope, and the closest existing feature. Use `database-schema` for the current schema.
 
-**Branch**: If the `main` keyword was NOT passed, ask the user: **"Should I create a new feature branch, or work directly on `main`?"**
-  - **New branch**: `git checkout -b feature/<feature-name>`
-  - **Stay on `main`**: skip branch creation
+Ask about anything that would change the design. Decide the rest yourself and say so in the plan.
 
-**Model**: If `ClaudeModel` was NOT passed, ask the user: **"Which model should I use for planning? (`opus` recommended, or `sonnet`)"**
-  - Switch to the specified model via `/model`
+The plan holds:
 
-> **PAUSE**: Wait for all missing parameter answers before continuing.
+- **Context and goal**: what is wanted and why, including the decisions the user made
+- **Approach**: the files to create or change, and the existing code to reuse
+- **Existing data**: what happens to the data of installed apps, if the schema changes
+- **Edge cases**: lost or double-counted time first, then running sessions, midnight and timezones
+- **Verification**: the behaviours that the tests must prove
 
-### 2. Confirmation
+Once approved, save it to `.ai/plans/<slug>.md`.
 
-Before starting to plan, present a summary of what will be done:
+## 3. Hand off
 
-- Feature name: `<feature-name>`
-- Branch: `feature/<feature-name>` or `main`
-- Model: `<ClaudeModel>`
-
-Ask: **"Ready to start planning? (yes/no)"**
-
-> **PAUSE**: Wait for confirmation before proceeding.
-
-### 3. Planning
-
-- Read `.ai/PLAN.md` to check if the feature is in the roadmap
-- Enter **plan mode** to propose the approach
-- Explore existing code to understand patterns in place
-- Propose the list of files to create/modify, organized by phase (backend, frontend, tests)
-- Save the plan to `.ai/plans/<feature-name>.md` (versioned in repo)
-
-> **PAUSE**: "Plan saved to `.ai/plans/<feature-name>.md`. Review it, then switch to Sonnet (`/model`) and run `/implement-feature` to start implementation."
+Give the plan's path and suggest running `/implement-feature` in a fresh session: the plan carries the context.

@@ -1,52 +1,26 @@
 ---
 name: implement-feature
-description: Implement a feature from an existing plan in .ai/plans/.
+description: Implements a feature from its approved plan in .ai/plans/, with its tests, ready for the user to review. Use when the user asks to implement or resume a planned feature.
 ---
 
-# Skill: implement-feature
+# Implement a feature
 
-Implement a feature from an existing plan created by `/create-feature`. Ensure you are on the **Sonnet** model before starting.
+The plan is `.ai/plans/<slug>.md`, where the current branch is `feature/<slug>`. If there is none, ask whether to proceed without a plan or to run `/create-feature` first.
 
-## Usage
+Implement the whole plan with its tests, without stopping between steps. Model new code and tests on the closest sibling in the same domain, and read the rules in `.ai/rules/` that match each file before writing it.
 
-```
-/implement-feature
-```
+Work from the inside out: migration and model, actions with their tests, HTTP layer, then `php artisan wayfinder:generate` and the interface, with its translations in the three languages.
 
-## Steps
+Stop and ask only if the plan turns out to be wrong in a way that changes its design or scope. For a smaller deviation, choose, carry on, and update the plan so that it stays true.
 
-### 1. Load the plan
+## Ready for review when
 
-- Run `git branch --show-current` to check the current branch
-- **On a feature branch**: read the matching plan from `.ai/plans/<feature-name>.md`
-- **On `main`**: check if a plan file exists in `.ai/plans/` matching the feature name — if found, use it; otherwise implement based on the user's instructions directly
-- If on a feature branch but no plan exists, stop and ask the user to run `/create-feature <name>` first
+- Every behaviour listed in the plan has a test.
+- The affected tests and `composer test:types` pass.
+- A changed page was rendered without a console error, if a browser is available. Otherwise, say that it was not.
 
-### 2. Backend (in this order)
+Leave the full suite, the simplification pass and the changelog to `/complete-feature`: the user may still ask for changes.
 
-1. **Migration**: `php artisan make:migration`
-2. **Model**: `php artisan make:model` with factory
-3. **Enum** (if needed): `php artisan make:enum`
-4. **Action(s)**: Create in `app/Actions/{Domain}/`
-5. **Form Request**: `php artisan make:request`
-6. **Controller**: `php artisan make:controller`
-7. **Policy** (if needed): `php artisan make:policy`
-8. **Routes**: Add in `routes/web.php`
+## Hand off
 
-> **PAUSE**: Summarize what was created/modified. Wait for OK.
-
-### 3. Frontend
-
-1. **Vue pages** in `resources/js/Pages/`
-2. **Reusable components** in `resources/js/Components/`
-3. Regenerate Wayfinder: `php artisan wayfinder:generate`
-
-> **PAUSE**: "Frontend ready. Run `php composer dev` to test manually, then tell me to continue."
-
-### 4. Tests
-
-1. **Unit tests** for Actions in `tests/Unit/Actions/`
-2. **Feature tests** for Controller delegation in `tests/Feature/{Domain}/`
-3. Run `php artisan test --compact --filter=FeatureName`
-
-> **PAUSE**: "Tests written and passing. Run `/validate-feature` when ready."
+Report what was built, any deviation from the plan, and what is worth checking by hand with `composer native:dev`. Do not commit. The user reviews, asks for changes if needed, then runs `/complete-feature`.
