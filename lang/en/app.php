@@ -571,4 +571,12 @@ return [
             ],
         ],
     ],
+
+    'claude_code' => [
+        'not_installed' => 'Claude Code was not found on this computer.',
+        'not_signed_in' => 'Claude Code is not signed in. Run "claude" in a terminal, then /login.',
+        'limit_reached' => 'The usage limit of your Claude account is reached. Please try again later.',
+        'timed_out' => 'Claude Code took too long to answer.',
+        'failed' => 'Claude Code returned an error.',
+    ],
 ];

@@ -19,6 +19,7 @@ enum AiProvider: string
     case Mistral = Lab::Mistral->value;
     case Ollama = Lab::Ollama->value;
     case Gemini = Lab::Gemini->value;
+    case ClaudeCode = 'claude-code';
 
     public function label(): string
     {
@@ -28,6 +29,7 @@ enum AiProvider: string
             self::Mistral => 'Mistral',
             self::Ollama => 'Ollama (local)',
             self::Gemini => 'Google Gemini',
+            self::ClaudeCode => 'Claude Code (local)',
         };
     }
 
@@ -42,7 +44,7 @@ enum AiProvider: string
 
     public function requiresApiKey(): bool
     {
-        return $this !== self::Ollama;
+        return ! in_array($this, [self::Ollama, self::ClaudeCode], true);
     }
 
     public function toArray(): array

@@ -2,6 +2,7 @@
 import { Form, useForm, usePage } from '@inertiajs/vue3';
 import { Check, Loader2, XIcon } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
+import { toast } from 'vue-sonner';
 import InputField from '@/components/InputField.vue';
 import SettingsLayout from '@/components/settings/SettingsLayout.vue';
 import { Button } from '@/components/ui/button';
@@ -74,6 +75,10 @@ async function handleTest(): Promise<void> {
         });
         const data = await response.json();
         testStatus.value = data.success ? 'ok' : 'fail';
+
+        if (data.error) {
+            toast.error(data.error);
+        }
     } catch {
         testStatus.value = 'fail';
     }

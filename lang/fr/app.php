@@ -571,4 +571,12 @@ return [
             ],
         ],
     ],
+
+    'claude_code' => [
+        'not_installed' => 'Claude Code est introuvable sur cet ordinateur.',
+        'not_signed_in' => 'Claude Code n\'est pas connecté. Lancez « claude » dans un terminal, puis /login.',
+        'limit_reached' => 'La limite d\'utilisation de votre compte Claude est atteinte. Réessayez plus tard.',
+        'timed_out' => 'Claude Code a mis trop de temps à répondre.',
+        'failed' => 'Claude Code a renvoyé une erreur.',
+    ],
 ];

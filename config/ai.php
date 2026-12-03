@@ -66,6 +66,11 @@ return [
             'embedding_deployment' => env('AZURE_OPENAI_EMBEDDING_DEPLOYMENT', 'text-embedding-3-small'),
         ],
 
+        // Runs the Claude Code installed on this computer, with the account it is signed in to.
+        'claude-code' => [
+            'driver' => 'claude-code',
+        ],
+
         'cohere' => [
             'driver' => 'cohere',
             'key' => env('COHERE_API_KEY'),

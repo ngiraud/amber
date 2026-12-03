@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Exceptions\Concerns;
 
+use App\Exceptions\ClaudeCodeException;
 use Illuminate\Support\Str;
 use Laravel\Ai\Exceptions\AiException;
 use Laravel\Ai\Exceptions\InsufficientCreditsException;
@@ -22,6 +23,7 @@ trait DescribesAiFailures
         $rawMessage = $exception->getMessage();
 
         return match (true) {
+            $exception instanceof ClaudeCodeException => $rawMessage,
             $exception instanceof InvalidApiKeyException => 'Invalid API key. Please check your AI settings.',
             $exception instanceof InsufficientCreditsException => 'Your AI provider account has run out of credits or reached its quota.',
             $exception instanceof RateLimitedException => 'API rate limit reached. Please try again later.',

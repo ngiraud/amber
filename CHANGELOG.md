@@ -13,6 +13,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The past session form suggests the untracked gaps of the selected day, filling the start and end times in one click
 - The past session form is pre-filled with sensible times: from the last session until now for today, or right after the last session for a past day
 - The model used for AI summaries can be chosen in the settings
+- AI summaries can use the Claude Code installed on the computer, without an API key
+- Testing the AI connection shows why it failed
 
 ### Changed
 
