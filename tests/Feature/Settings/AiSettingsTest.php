@@ -109,6 +109,19 @@ describe('UpdateAiSettings action', function () {
             ->and($settings->summary_language)->toBe('en');
     });
 
+    it('keeps the chosen model for a local provider', function () {
+        UpdateAiSettings::make()->handle(['enabled' => true, 'provider' => 'ollama', 'model' => 'qwen3.5:4b', 'summary_language' => 'fr']);
+
+        expect(app(AiSettings::class)->model)->toBe('qwen3.5:4b');
+    });
+
+    it('forgets the model when switching to a hosted provider', function () {
+        UpdateAiSettings::make()->handle(['enabled' => true, 'provider' => 'ollama', 'model' => 'qwen3.5:4b', 'summary_language' => 'fr']);
+        UpdateAiSettings::make()->handle(['enabled' => true, 'provider' => 'anthropic', 'api_key' => 'sk-test', 'model' => 'qwen3.5:4b', 'summary_language' => 'fr']);
+
+        expect(app(AiSettings::class)->model)->toBeNull();
+    });
+
     it('converts empty api_key to null', function () {
         UpdateAiSettings::make()->handle([
             'enabled' => false,

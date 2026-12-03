@@ -12,6 +12,7 @@ use App\Settings\AiSettings;
 use Laravel\Ai\Exceptions\AiException;
 use Laravel\Ai\Exceptions\ProviderOverloadedException;
 use Laravel\Ai\Exceptions\RateLimitedException;
+use Laravel\Ai\Prompts\AgentPrompt;
 
 pest()->group('actions', 'activity-report');
 
@@ -61,6 +62,22 @@ describe('SummarizeReportLines', function () {
         SummarizeReportLines::make()->handle($report);
 
         expect($line->fresh()->summary)->toBe('Delivered feature X.');
+    });
+
+    it('prompts the model chosen in the settings', function () {
+        $settings = app(AiSettings::class);
+        $settings->provider = AiProvider::Ollama;
+        $settings->model = 'qwen3.5:4b';
+        $settings->save();
+
+        $report = ActivityReport::factory()->finalized()->create();
+        ActivityReportLine::factory()->create(['activity_report_id' => $report->id, 'description' => 'Fixed bug']);
+
+        ReportSummarizer::fake(fn () => ['summaries' => []]);
+
+        SummarizeReportLines::make()->handle($report);
+
+        ReportSummarizer::assertPrompted(fn (AgentPrompt $prompt): bool => $prompt->model === 'qwen3.5:4b');
     });
 
     it('persists summaries for multiple lines in a single batch', function () {

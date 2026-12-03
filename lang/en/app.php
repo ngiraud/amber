@@ -221,6 +221,8 @@ return [
             'api_key_hint_secure' => 'Encrypted locally. Only sent to your chosen provider.',
             'api_key_hint_not_required' => 'API key not required for this provider',
             'cheapest_model' => 'Cheapest model: :model',
+            'model' => 'Model',
+            'model_hint' => 'Name of a model downloaded with ollama pull. Leave empty to use :model.',
             'summary_language' => 'Summary language',
             'test_connection' => 'Test connection',
             'connection_ok' => 'Connection OK',

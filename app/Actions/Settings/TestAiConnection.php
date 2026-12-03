@@ -27,6 +27,7 @@ class TestAiConnection extends Action
             $this->agent->prompt(
                 'Say "ok" and nothing else.',
                 provider: $this->settings->provider?->value,
+                model: $this->settings->model,
             );
 
             return true;

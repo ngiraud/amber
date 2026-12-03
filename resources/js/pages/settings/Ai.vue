@@ -28,6 +28,7 @@ const form = useForm({
     enabled: props.aiSettings.enabled,
     provider: props.aiSettings.provider ?? '',
     api_key: props.aiSettings.api_key ?? '',
+    model: props.aiSettings.model ?? '',
     summary_language: props.aiSettings.summary_language ?? page.props.display_locale,
 });
 
@@ -97,7 +98,11 @@ async function handleTest(): Promise<void> {
                     <InputField
                         :label="t('app.settings.ai_section.provider')"
                         :error="form.errors.provider"
-                        :hint="selectedProvider?.model ? t('app.settings.ai_section.cheapest_model', { model: selectedProvider.model }) : undefined"
+                        :hint="
+                            selectedProvider?.model && !selectedProvider.supportsCustomModel
+                                ? t('app.settings.ai_section.cheapest_model', { model: selectedProvider.model })
+                                : undefined
+                        "
                     >
                         <NativeSelect v-model="form.provider" class="w-full">
                             <NativeSelectOption value="" disabled>{{ t('app.settings.ai_section.select_provider') }}</NativeSelectOption>
@@ -123,6 +128,15 @@ async function handleTest(): Promise<void> {
                             :placeholder="t('app.settings.ai_section.api_key_placeholder')"
                             :disabled="!selectedProvider?.requiresApiKey"
                         />
+                    </InputField>
+
+                    <InputField
+                        v-if="selectedProvider?.supportsCustomModel"
+                        :label="t('app.settings.ai_section.model')"
+                        :error="form.errors.model"
+                        :hint="t('app.settings.ai_section.model_hint', { model: selectedProvider.model })"
+                    >
+                        <Input v-model="form.model" class="font-mono" :placeholder="selectedProvider.model" />
                     </InputField>
 
                     <InputField :label="t('app.settings.ai_section.summary_language')" :error="form.errors.summary_language">

@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Finished manual sessions can be edited (project, times, description, notes) from session lists and the session page
 - The past session form suggests the untracked gaps of the selected day, filling the start and end times in one click
 - The past session form is pre-filled with sensible times: from the last session until now for today, or right after the last session for a past day
+- The Ollama model used for AI summaries can be chosen in the settings
 
 ### Changed
 

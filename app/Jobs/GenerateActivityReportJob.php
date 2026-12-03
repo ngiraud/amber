@@ -24,6 +24,11 @@ class GenerateActivityReportJob implements ShouldQueue
 {
     use Queueable;
 
+    /**
+     * Summarizing with a local model can take minutes. Must stay below the queue's `retry_after`.
+     */
+    public int $timeout = 1800;
+
     public function __construct(
         public readonly ActivityReport $report,
         public readonly bool $useAiSummary = false,

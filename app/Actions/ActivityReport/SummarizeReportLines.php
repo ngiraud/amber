@@ -51,6 +51,7 @@ class SummarizeReportLines extends Action
                 $response = $this->agent->prompt(
                     $prompt,
                     provider: $this->settings->provider?->value,
+                    model: $this->settings->model,
                 );
             } catch (AiException|InvalidApiKeyException $e) {
                 throw AiSummarizationException::fromAiException($e);

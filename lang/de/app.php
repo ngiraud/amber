@@ -221,6 +221,8 @@ return [
             'api_key_hint_secure' => 'Lokal verschlüsselt. Wird nur an Ihren gewählten Anbieter gesendet.',
             'api_key_hint_not_required' => 'API-Schlüssel für diesen Anbieter nicht erforderlich',
             'cheapest_model' => 'Günstigstes Modell: :model',
+            'model' => 'Modell',
+            'model_hint' => 'Name eines mit ollama pull heruntergeladenen Modells. Leer lassen, um :model zu verwenden.',
             'summary_language' => 'Zusammenfassungssprache',
             'test_connection' => 'Verbindung testen',
             'connection_ok' => 'Verbindung OK',

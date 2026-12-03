@@ -26,6 +26,7 @@ class UpdateAiSettingsRequest extends FormRequest
                 'string',
                 'max:500',
             ],
+            'model' => ['nullable', 'string', 'max:100'],
             'summary_language' => ['required', 'nullable', 'string', Rule::enum(AvailableLocale::class)],
         ];
     }

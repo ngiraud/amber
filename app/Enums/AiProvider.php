@@ -45,6 +45,14 @@ enum AiProvider: string
         return $this !== self::Ollama;
     }
 
+    /**
+     * Local providers only run the models the user has downloaded.
+     */
+    public function supportsCustomModel(): bool
+    {
+        return $this === self::Ollama;
+    }
+
     public function toArray(): array
     {
         return [
@@ -52,6 +60,7 @@ enum AiProvider: string
             'label' => Str::ucfirst($this->label()),
             'model' => $this->model(),
             'requiresApiKey' => $this->requiresApiKey(),
+            'supportsCustomModel' => $this->supportsCustomModel(),
         ];
     }
 }
