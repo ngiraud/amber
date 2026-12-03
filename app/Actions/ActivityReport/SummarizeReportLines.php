@@ -12,6 +12,7 @@ use App\Models\ActivityReportLine;
 use App\Settings\AiSettings;
 use Illuminate\Support\Facades\DB;
 use Laravel\Ai\Exceptions\AiException;
+use Laravel\Ai\Exceptions\InvalidApiKeyException;
 use Throwable;
 
 class SummarizeReportLines extends Action
@@ -51,7 +52,7 @@ class SummarizeReportLines extends Action
                     $prompt,
                     provider: $this->settings->provider?->value,
                 );
-            } catch (AiException $e) {
+            } catch (AiException|InvalidApiKeyException $e) {
                 throw AiSummarizationException::fromAiException($e);
             } catch (Throwable $e) {
                 throw AiSummarizationException::fromUnexpected($e);

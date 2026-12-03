@@ -9,6 +9,7 @@ use App\Ai\Agents\ReportSummarizer;
 use App\Exceptions\AiConnectionException;
 use App\Settings\AiSettings;
 use Laravel\Ai\Exceptions\AiException;
+use Laravel\Ai\Exceptions\InvalidApiKeyException;
 use Throwable;
 
 class TestAiConnection extends Action
@@ -29,7 +30,7 @@ class TestAiConnection extends Action
             );
 
             return true;
-        } catch (AiException $e) {
+        } catch (AiException|InvalidApiKeyException $e) {
             throw AiConnectionException::fromAiException($e);
         } catch (Throwable $e) {
             throw AiConnectionException::fromUnexpected($e);

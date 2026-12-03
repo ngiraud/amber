@@ -8,14 +8,12 @@ use App\Settings\AiSettings;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\JsonSchema\Types\Type;
 use Laravel\Ai\Attributes\MaxTokens;
-use Laravel\Ai\Attributes\Temperature;
 use Laravel\Ai\Attributes\UseCheapestModel;
 use Laravel\Ai\Contracts\Agent;
 use Laravel\Ai\Contracts\HasStructuredOutput;
 use Laravel\Ai\Promptable;
 
-#[MaxTokens(2048)]
-#[Temperature(0.3)]
+#[MaxTokens(8192)]
 #[UseCheapestModel]
 class ReportSummarizer implements Agent, HasStructuredOutput
 {
