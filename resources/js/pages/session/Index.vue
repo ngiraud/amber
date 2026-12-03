@@ -19,7 +19,7 @@ import type { Paginator, Session, SessionStats } from '@/types';
 
 const props = defineProps<{
     sessions: Paginator<Session>;
-    session_stats: SessionStats | null;
+    session_stats?: SessionStats | null;
 }>();
 
 const logSessionOpen = ref(false);

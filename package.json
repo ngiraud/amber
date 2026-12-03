@@ -35,7 +35,7 @@
     "dependencies": {
         "@fontsource-variable/figtree": "^5.2.10",
         "@fontsource/space-mono": "^5.2.9",
-        "@inertiajs/vue3": "^2.3.7",
+        "@inertiajs/vue3": "^3.11.0",
         "@tailwindcss/vite": "^4.1.11",
         "@tanstack/vue-table": "^8.21.3",
         "@tiptap/extension-code-block-lowlight": "^3.20.4",
