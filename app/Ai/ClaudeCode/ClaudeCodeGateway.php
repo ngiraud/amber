@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Ai\ClaudeCode;
 
 use App\Exceptions\ClaudeCodeException;
-use App\Services\ActivitySources\Concerns\ResolvesHomePath;
+use App\Support\ResolvesHomePath;
 use Generator;
 use Illuminate\Process\Exceptions\ProcessTimedOutException;
 use Illuminate\Support\Facades\Process;
