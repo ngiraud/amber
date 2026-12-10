@@ -6,8 +6,6 @@ import { formatMinutes } from '@/lib/utils';
 import type { TimelineDay, WeekStats } from '@/types';
 
 const props = defineProps<{
-    year: number;
-    month: number;
     days: TimelineDay[];
     weeks?: WeekStats[];
 }>();
@@ -33,52 +31,20 @@ const daysMap = computed(() => {
     return map;
 });
 
-const calendarDays = computed(() => {
-    const firstDay = new Date(props.year, props.month - 1, 1);
-    const lastDay = new Date(props.year, props.month, 0);
+type CalendarCell = { date: string; day: number; inMonth: boolean };
 
-    const firstDow = (firstDay.getDay() + 6) % 7;
-
-    const cells: Array<{ date: string | null; day: number | null }> = [];
-
-    for (let i = 0; i < firstDow; i++) {
-        cells.push({ date: null, day: null });
-    }
-
-    for (let d = 1; d <= lastDay.getDate(); d++) {
-        const date = `${props.year}-${String(props.month).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-        cells.push({ date, day: d });
-    }
-
-    while (cells.length % 7 !== 0) {
-        cells.push({ date: null, day: null });
-    }
-
-    return cells;
-});
-
-type CalendarCell = { date: string | null; day: number | null };
-
+// The server sends whole Monday-to-Sunday weeks, so the days split into rows of seven.
 const calendarWeeksWithStats = computed(() => {
-    const cells = calendarDays.value;
+    const cells: CalendarCell[] = props.days.map((day) => ({
+        date: day.date,
+        day: Number(day.date.slice(8, 10)),
+        inMonth: day.in_month,
+    }));
     const result: Array<{ cells: CalendarCell[]; stats: WeekStats | null }> = [];
 
     for (let i = 0; i < cells.length; i += 7) {
         const weekCells = cells.slice(i, i + 7);
-        let stats: WeekStats | null = null;
-
-        if (props.weeks) {
-            for (const cell of weekCells) {
-                if (cell.date) {
-                    const found = props.weeks.find((w) => cell.date! >= w.start_date && cell.date! <= w.end_date);
-
-                    if (found) {
-                        stats = found;
-                        break;
-                    }
-                }
-            }
-        }
+        const stats = props.weeks?.find((week) => week.start_date === weekCells[0].date) ?? null;
 
         result.push({ cells: weekCells, stats });
     }
@@ -118,11 +84,13 @@ function isFuture(date: string): boolean {
                 <div class="grid grid-cols-7 gap-px">
                     <template v-for="(weekRow, wi) in calendarWeeksWithStats" :key="`w${wi}`">
                         <template v-for="(cell, ci) in weekRow.cells" :key="`${wi}-${ci}`">
-                            <Tooltip v-if="cell.date !== null && daysMap.get(cell.date)?.total_minutes" :delay-duration="200">
+                            <Tooltip v-if="daysMap.get(cell.date)?.total_minutes" :delay-duration="200">
                                 <TooltipTrigger as-child>
                                     <div
-                                        class="group min-h-20 cursor-pointer bg-card p-1.5 transition-colors hover:bg-accent"
+                                        class="group min-h-20 cursor-pointer p-1.5 transition-colors hover:bg-accent"
                                         :class="{
+                                            'bg-card': cell.inMonth,
+                                            'bg-muted': !cell.inMonth,
                                             'rounded-tl-lg': wi === 0 && ci === 0,
                                             'rounded-tr-lg': wi === 0 && ci === 6,
                                             'rounded-bl-lg': wi === calendarWeeksWithStats.length - 1 && ci === 0,
@@ -135,7 +103,7 @@ function isFuture(date: string): boolean {
                                         <p
                                             class="text-xs leading-none font-medium group-hover:text-accent-foreground"
                                             :class="{
-                                                'text-muted-foreground': isWeekend(cell.date),
+                                                'text-muted-foreground': isWeekend(cell.date) || !cell.inMonth,
                                                 'font-bold text-primary': cell.date === today,
                                             }"
                                         >
@@ -170,26 +138,27 @@ function isFuture(date: string): boolean {
                                 </TooltipContent>
                             </Tooltip>
 
-                            <!-- Day cell: no sessions or padding -->
+                            <!-- Day cell without sessions -->
                             <div
                                 v-else
-                                class="group min-h-20 bg-card p-1.5"
+                                class="group min-h-20 p-1.5"
                                 :class="{
+                                    'bg-card': cell.inMonth,
+                                    'bg-muted': !cell.inMonth,
                                     'rounded-tl-lg': wi === 0 && ci === 0,
                                     'rounded-tr-lg': wi === 0 && ci === 6,
                                     'rounded-bl-lg': wi === calendarWeeksWithStats.length - 1 && ci === 0,
                                     'rounded-br-lg': wi === calendarWeeksWithStats.length - 1 && ci === 6,
-                                    'cursor-pointer transition-colors hover:bg-accent': cell.date !== null && !isFuture(cell.date),
-                                    'opacity-40': cell.date === null || isFuture(cell.date),
+                                    'cursor-pointer transition-colors hover:bg-accent': !isFuture(cell.date),
+                                    'opacity-40': isFuture(cell.date),
                                     'relative z-10 ring-1 ring-primary ring-inset': cell.date === today,
                                 }"
-                                @click="cell.date && !isFuture(cell.date) && emit('select', cell.date)"
+                                @click="!isFuture(cell.date) && emit('select', cell.date)"
                             >
                                 <p
-                                    v-if="cell.date !== null"
                                     class="text-xs leading-none font-medium"
                                     :class="{
-                                        'text-muted-foreground': isWeekend(cell.date),
+                                        'text-muted-foreground': isWeekend(cell.date) || !cell.inMonth,
                                         'font-bold text-primary': cell.date === today,
                                         'group-hover:text-accent-foreground': !isFuture(cell.date),
                                     }"

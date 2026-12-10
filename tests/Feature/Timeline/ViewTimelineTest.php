@@ -27,11 +27,18 @@ describe('timeline index', function () {
     it('accepts year and month query params', function () {
         $response = $this->get(route('timeline.index', ['year' => 2026, 'month' => 1]));
 
+        // January 2026 starts on a Thursday and ends on a Saturday: the grid runs from Mon 29 December to Sun 1 February.
         $response->assertOk()
             ->assertInertia(fn ($page) => $page
                 ->where('year', 2026)
                 ->where('month', 1)
-                ->has('days', 31)
+                ->has('days', 35)
+                ->where('days.0.date', '2025-12-29')
+                ->where('days.0.in_month', false)
+                ->where('days.3.date', '2026-01-01')
+                ->where('days.3.in_month', true)
+                ->where('days.34.date', '2026-02-01')
+                ->where('days.34.in_month', false)
             );
     });
 
@@ -202,6 +209,46 @@ describe('timeline index stats', function () {
             ->assertInertia(fn ($page) => $page
                 ->where('weeks.0.total_minutes', 1035)
                 ->where('weeks.0.worked_days', 3)
+            );
+    });
+
+    it('counts the days of the neighbouring months in a week that straddles two months', function () {
+        $this->travelTo(CarbonImmutable::create(2026, 12, 10, 12));
+        $project = Project::factory()->create();
+
+        // Week from Mon 30 November to Sun 6 December 2026.
+        Session::factory()->create([
+            'project_id' => $project->id,
+            'date' => CarbonImmutable::create(2026, 11, 30),
+            'rounded_minutes' => 225,
+            'ended_at' => now(),
+        ]);
+        Session::factory()->create([
+            'project_id' => $project->id,
+            'date' => CarbonImmutable::create(2026, 12, 2),
+            'rounded_minutes' => 435,
+            'ended_at' => now(),
+        ]);
+
+        $this->get(route('timeline.index', ['year' => 2026, 'month' => 12]))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->where('weeks.0.start_date', '2026-11-30')
+                ->where('weeks.0.end_date', '2026-12-06')
+                ->where('weeks.0.total_minutes', 660)
+                ->where('weeks.0.worked_days', 2)
+                ->where('days.0.date', '2026-11-30')
+                ->where('days.0.in_month', false)
+                ->where('days.0.total_minutes', 225)
+                ->where('stats.month_total_minutes', 435)
+            );
+
+        $this->get(route('timeline.index', ['year' => 2026, 'month' => 11]))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->where('weeks.0.start_date', '2026-11-30')
+                ->where('weeks.0.total_minutes', 660)
+                ->where('stats.month_total_minutes', 225)
             );
     });
 });

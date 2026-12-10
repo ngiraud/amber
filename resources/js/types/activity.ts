@@ -8,6 +8,7 @@ export type CurrentActivity = {
 
 export type TimelineDay = {
     date: string;
+    in_month: boolean;
     total_minutes: number;
     projects: {
         id: string;

@@ -89,7 +89,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKeyDown));
                 class="mt-2"
             />
 
-            <MonthCalendar :year="year" :month="month" :days="days" :weeks="weeks" @select="selectDay" />
+            <MonthCalendar :days="days" :weeks="weeks" @select="selectDay" />
         </div>
     </AppLayout>
 </template>

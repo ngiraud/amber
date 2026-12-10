@@ -7,6 +7,7 @@ namespace App\ViewModels;
 use App\Models\Session;
 use App\Support\LocalDate;
 use Carbon\CarbonImmutable;
+use Carbon\CarbonInterface;
 use Illuminate\Support\Collection;
 use Inertia\ProvidesInertiaProperties;
 use Inertia\RenderContext;
@@ -21,38 +22,48 @@ class TimelineIndexViewModel implements ProvidesInertiaProperties
         $startOfMonth = CarbonImmutable::create($year, $month, 1)->startOfMonth();
         $endOfMonth = $startOfMonth->endOfMonth();
 
-        $sessions = Session::query()
+        $startOfFirstWeek = $startOfMonth->startOfWeek(CarbonInterface::MONDAY);
+        $endOfLastWeek = $endOfMonth->endOfWeek(CarbonInterface::SUNDAY);
+
+        $calendarSessions = Session::query()
             ->with('project')
             ->whereNotNull('ended_at')
-            ->whereDate('date', '>=', $startOfMonth->toDateString())
-            ->whereDate('date', '<=', $endOfMonth->toDateString())
+            ->whereDate('date', '>=', $startOfFirstWeek->toDateString())
+            ->whereDate('date', '<=', $endOfLastWeek->toDateString())
             ->get();
+
+        $monthSessions = $calendarSessions->filter(
+            fn (Session $session): bool => $session->date?->month === $month && $session->date->year === $year,
+        )->values();
 
         return [
             'year' => $year,
             'month' => $month,
-            'days' => $this->buildDays($sessions, $startOfMonth, $endOfMonth),
-            'stats' => $this->buildMonthStats($sessions, $year, $month),
-            'weeks' => $this->buildWeekBreakdown($sessions, $startOfMonth, $endOfMonth),
+            'days' => $this->buildDays($calendarSessions, $startOfFirstWeek, $endOfLastWeek, $month),
+            'stats' => $this->buildMonthStats($monthSessions, $year, $month),
+            'weeks' => $this->buildWeekBreakdown($calendarSessions, $startOfFirstWeek, $endOfLastWeek),
         ];
     }
 
     /**
+     * Every day of the calendar grid, the days of the neighbouring months included, so that each row shows the detail of its week total.
+     *
      * @param  Collection<int, Session>  $sessions
-     * @return array<int, array{date: string, total_minutes: int, projects: array<int, mixed>}>
+     * @return array<int, array{date: string, in_month: bool, total_minutes: int, projects: array<int, mixed>}>
      */
-    private function buildDays(Collection $sessions, CarbonImmutable $startOfMonth, CarbonImmutable $endOfMonth): array
+    private function buildDays(Collection $sessions, CarbonImmutable $startOfFirstWeek, CarbonImmutable $endOfLastWeek, int $month): array
     {
         $sessionsByDate = $sessions->groupBy(fn (Session $s) => $s->date?->toDateString());
 
         $days = collect();
-        $current = $startOfMonth;
+        $current = $startOfFirstWeek;
 
-        while ($current->lte($endOfMonth)) {
+        while ($current->lte($endOfLastWeek)) {
             $daySessions = $sessionsByDate->get($current->toDateString(), collect());
 
             $days->push([
                 'date' => $current->toDateString(),
+                'in_month' => $current->month === $month,
                 'total_minutes' => $daySessions->sum('rounded_minutes'),
                 'projects' => $daySessions
                     ->groupBy('project_id')
@@ -99,38 +110,28 @@ class TimelineIndexViewModel implements ProvidesInertiaProperties
     }
 
     /**
+     * Whole Monday-to-Sunday weeks, including the days of the neighbouring months, so that a week total matches its calendar row.
+     *
      * @param  Collection<int, Session>  $sessions
-     * @return array<int, array{label: string, start_date: CarbonImmutable, end_date: CarbonImmutable, total_minutes: int, worked_days: int, avg_minutes_per_day: int, project_breakdown: array<int, mixed>}>
+     * @return array<int, array{label: string, start_date: string, end_date: string, total_minutes: int, worked_days: int, avg_minutes_per_day: int, project_breakdown: array<int, mixed>}>
      */
-    private function buildWeekBreakdown(Collection $sessions, CarbonImmutable $startOfMonth, CarbonImmutable $endOfMonth): array
+    private function buildWeekBreakdown(Collection $sessions, CarbonImmutable $startOfFirstWeek, CarbonImmutable $endOfLastWeek): array
     {
+        $sessionsByWeek = $sessions->groupBy(fn (Session $s) => $s->date?->startOfWeek(CarbonInterface::MONDAY)->toDateString());
+        $today = LocalDate::today();
         $weeks = [];
         $weekIndex = 1;
-        $current = $startOfMonth;
-        $today = LocalDate::today();
 
-        while ($current->lte($endOfMonth)) {
-            if ($current->gt($today)) {
-                break;
-            }
-
-            $weekEnd = $current->endOfWeek();
-            $clampedEnd = $weekEnd->gt($endOfMonth) ? $endOfMonth : $weekEnd;
-
-            $weekSessions = $sessions->filter(
-                fn (Session $s) => $s->date !== null
-                    && $s->date->gte($current)
-                    && $s->date->lte($clampedEnd)
-            );
-
+        for ($weekStart = $startOfFirstWeek; $weekStart->lte($endOfLastWeek) && $weekStart->lte($today); $weekStart = $weekStart->addWeek()) {
+            $weekSessions = $sessionsByWeek->get($weekStart->toDateString(), collect());
             $total = (int) $weekSessions->sum('rounded_minutes');
             $workedDays = $weekSessions->groupBy(fn (Session $s) => $s->date?->toDateString())->count();
 
             if ($total > 0) {
                 $weeks[] = [
                     'label' => 'Week '.$weekIndex,
-                    'start_date' => $current,
-                    'end_date' => $clampedEnd,
+                    'start_date' => $weekStart->toDateString(),
+                    'end_date' => $weekStart->endOfWeek(CarbonInterface::SUNDAY)->toDateString(),
                     'total_minutes' => $total,
                     'worked_days' => $workedDays,
                     'avg_minutes_per_day' => $workedDays > 0 ? (int) round($total / $workedDays) : 0,
@@ -139,7 +140,6 @@ class TimelineIndexViewModel implements ProvidesInertiaProperties
             }
 
             $weekIndex++;
-            $current = $clampedEnd->addDay()->startOfDay();
         }
 
         return $weeks;
